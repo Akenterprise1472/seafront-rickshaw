@@ -1,0 +1,31 @@
+name: Android APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/android.yml
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android build tools
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Build and sign APK
+        run: bash build-android.sh
+      - name: Publish downloadable APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.4 >/dev/null 2>&1; then
+            gh release upload v1.4 Indian-Rickshaw-v1.4.apk --clobber
+          else
+            gh release create v1.4 Indian-Rickshaw-v1.4.apk --title "Indian Rickshaw 1.4" --notes "Offline Android beta with a collapsible ride HUD. Debug-signed; export your save before installing differently signed future builds."
+          fi
