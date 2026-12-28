@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#203b36">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#203b36">
 <title>Indian Rickshaw Simulator</title>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#a7dced;font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:white}#scene{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}#scene:active{cursor:grabbing}button,input{font:inherit}button{color:inherit;cursor:pointer;background:transparent;border:0}button:focus-visible,input:focus-visible{outline:2px solid #ffe381;outline-offset:4px}
 .ui{position:fixed;inset:0;pointer-events:none;padding:max(25px,env(safe-area-inset-top)) max(26px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(26px,env(safe-area-inset-left));display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,#142f3b40 0%,transparent 25%,transparent 70%,#112b3590 100%)}.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:13px;text-shadow:0 2px 12px #1e333b66}.mark{width:43px;height:43px;border-radius:14px;background:#f6c74e;color:#173c36;display:grid;place-items:center;font-size:22px;font-weight:900;box-shadow:0 4px 20px #112d3a33}.brand strong{display:block;font-size:19px;font-weight:800;letter-spacing:-.5px}.brand span{display:block;font-size:11px;margin-top:4px;letter-spacing:2px;text-transform:uppercase;opacity:.83}.badge{border:1px solid #ffffff55;background:#1e40404d;backdrop-filter:blur(12px);border-radius:25px;padding:10px 14px;font-size:11px;font-weight:650;letter-spacing:.5px;display:flex;align-items:center;gap:8px}.dot{width:7px;height:7px;background:#bdf5ac;border-radius:50%;box-shadow:0 0 10px #bdf5ac}.bottom{display:flex;gap:12px;justify-content:space-between;align-items:flex-end}.speed{background:#153b3bd9;border:1px solid #ffffff26;border-radius:19px;padding:16px 21px 15px;min-width:146px;backdrop-filter:blur(16px);box-shadow:0 10px 35px #12323830}.speed small{font-size:10px;letter-spacing:2px;color:#cfebdb;font-weight:700}.speed strong{font-size:47px;letter-spacing:-3px;line-height:1.15;font-weight:750}.speed span{font-size:12px;opacity:.7;padding-left:6px}.speed .distance{font-size:11px;color:#d2e7dc;display:block;margin:5px 0 0;padding:0}
@@ -23,6 +24,7 @@
 .view-picker{pointer-events:auto;margin-top:6px;display:flex;align-items:center;gap:8px;padding:5px 8px;background:#153b3be6;border:1px solid #ffffff30;border-radius:10px;max-width:100%}.view-picker label{font-size:10px;font-weight:700;color:#d7ebde;letter-spacing:.8px}.view-picker select{background:#ffffff13;color:#fff;border:0;border-radius:6px;padding:6px 8px;font:600 12px system-ui;max-width:170px;cursor:pointer}.view-picker select option{color:#173b34;background:#e8f0e8}.camera-panel button:disabled{opacity:.35;cursor:default}@media(max-width:680px){.view-picker{gap:5px;padding:3px 5px}.view-picker label{font-size:9px}.view-picker select{font-size:11px;max-width:143px;padding:5px}}
 .minimap-wrap{pointer-events:none;background:#153b3ddd;border:1px solid #ffffff38;padding:6px;border-radius:13px;box-shadow:0 8px 24px #14383c40;width:137px}.minimap-wrap canvas{display:block;width:100%;height:auto;border-radius:8px}.minimap-wrap strong{display:block;font:700 10px system-ui;letter-spacing:.4px;margin:1px 3px 5px;color:#e5f0df}.minimap-wrap span{display:block;font-size:9px;color:#c6d9d3;margin:5px 3px 0}@media(max-width:680px){.minimap-wrap{width:100px;padding:4px;border-radius:10px}.minimap-wrap strong{font-size:9px;margin:0 2px 3px}.minimap-wrap span{display:none}}@media(max-height:470px){.minimap-wrap{width:90px}}
 .cinema-tools{display:flex;align-items:center;gap:6px;margin:6px 0 0}.cinema-render{display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #ffffff36;background:#142d38ba;border-radius:9px;padding:7px 12px;color:#f7d46d;font-size:11px;font-weight:750;cursor:pointer}.cinema-render:hover{background:#244454}.cinema-render:disabled{opacity:.5;cursor:wait}.cinema-render svg{width:15px;height:15px}.render-overlay{position:fixed;inset:0;z-index:10;background:#122b35a2;backdrop-filter:blur(3px);display:grid;place-items:center;padding:18px}.render-box{width:min(340px,100%);background:#153b3bf5;border:1px solid #ffffff36;box-shadow:0 18px 70px #0b172875;border-radius:20px;padding:22px;color:white;display:flex;flex-direction:column;gap:12px}.render-box strong{font-size:21px;letter-spacing:-.4px}.render-box p{font-size:13px;color:#c7dfda;margin:0}.render-box progress{width:100%;height:12px;accent-color:#f4c74a}.render-box button{background:#ffffff15;border:1px solid #ffffff30;border-radius:10px;padding:10px;font-size:13px;font-weight:700}.render-box .count{display:flex;justify-content:space-between;font-size:12px;color:#e3efea;font-variant-numeric:tabular-nums}@media(max-width:680px){.cinema-render{padding:6px 10px;font-size:10px}.cinema-tools{margin-top:3px}}
+html,body{overscroll-behavior:none;touch-action:manipulation;-webkit-text-size-adjust:100%;}button,select,input{touch-action:manipulation}.profile-panel{width:min(420px,100%);max-height:90dvh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain}.profile-panel input{width:100%;font-size:16px;padding:12px;border:1px solid #ffffff33;border-radius:10px;background:#ffffff10;color:white}.profile-panel .profile-id{font-family:monospace;color:#ffe28a;padding:9px 0;font-size:17px;overflow-wrap:anywhere}.profile-panel .profile-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.profile-panel .profile-actions button{flex:1;min-width:120px}.profile-panel .profile-help{font-size:12px;color:#cedfd7;line-height:1.5}.profile-panel .profile-status{font-size:12px;color:#e8dfb5;min-height:18px}.profile-panel label{display:block;font-size:12px;margin:10px 0 6px}.profile-open{pointer-events:auto;background:#153b3be8;border:1px solid #ffffff40;border-radius:9px;padding:7px 11px;font-weight:700;font-size:11px;align-self:flex-end}.reply-line{font-weight:650;color:#ffe39b!important}
 </style>
 </head>
 <body>
@@ -31,7 +33,7 @@
   <div class="top"><div class="view-stack"><div class="brand"><div class="mark">R</div><div><strong>Indian Rickshaw</strong><span>Bombay · City Driver</span></div></div>
   <div class="camera-panel" aria-label="360 degree follow camera"><span class="camera-title">CAMERA</span><button id="cameraLeft" aria-label="Orbit camera left" title="Rotate camera left 30°">↶</button><span class="camera-number" id="cameraAngle">45°</span><button id="cameraRight" aria-label="Orbit camera right" title="Rotate camera right 30°">↷</button><button id="cameraOrbit" aria-label="Automatic camera orbit" aria-pressed="false" title="Automatic 360° orbit">360°</button><button id="cameraReset" class="camera-icon" aria-label="Reset camera" title="Reset camera view">⌖</button></div>
   <div class="view-picker"><label for="viewPreset">VIEW</label><select id="viewPreset" aria-label="Camera view"><option value="orbit">360° orbit</option><option value="chase">Rear chase</option><option value="driver">Driver · 1st person</option><option value="passenger">Passenger seat</option><option value="front">Front follow</option><option value="side">Side profile</option><option value="top">Overhead</option><option value="bumper">Bumper camera</option></select></div>
-  <span class="camera-hint"><b>Drag to orbit · Scroll to zoom</b><span>Swipe to orbit · Pinch to zoom</span></span></div><div class="game-ui-right"><div class="mode-switch" aria-label="Driving mode"><button id="driveMode" aria-pressed="true">Free Roam</button><button id="autoMode" aria-pressed="false">Auto / Frames</button></div><div class="badge"><i class="dot" id="statusDot"></i><span id="status">FREE ROAM</span></div><div class="minimap-wrap"><strong id="district">Seafront</strong><canvas id="minimap" width="126" height="146" aria-label="City map and vehicle position"></canvas><span>City streets</span></div></div></div>
+  <span class="camera-hint"><b>Drag to orbit</b><span>Swipe to orbit</span></span></div><div class="game-ui-right"><div class="mode-switch" aria-label="Driving mode"><button id="driveMode" aria-pressed="true">Free Roam</button><button id="autoMode" aria-pressed="false">Auto / Frames</button></div><div class="badge"><i class="dot" id="statusDot"></i><span id="status">FREE ROAM</span></div><button class="profile-open" id="profileOpen">Driver profile</button><div class="minimap-wrap"><strong id="district">Seafront</strong><canvas id="minimap" width="126" height="146" aria-label="City map and vehicle position"></canvas><span>City streets</span></div></div></div>
   <div class="bottom">
     <div class="speed"><small id="speedLabel">SPEED</small><div><strong id="speed">0</strong><span>km/h</span></div><span class="distance" id="distance">0.000 km</span></div>
     <section id="cinemaControls" class="controls" aria-label="Animation timeline" hidden>
@@ -58,13 +60,14 @@
 </style>
 <aside class="career" id="careerHud" aria-label="Driver career">
 <div class="career-card stats-card"><div class="career-stats"><div><small>Balance</small><strong id="cash">₹ 250</strong></div><div><small>Driver XP</small><strong id="xp">0</strong></div><div class="rating-stat"><small>Rating</small><strong id="rating">—</strong></div></div><div class="gauges"><div class="gauge"><label>Fuel <span id="fuelLabel">100%</span></label><div class="meter"><i id="fuelBar" style="width:100%"></i></div></div><div class="gauge"><label>Condition <span id="healthLabel">100%</span></label><div class="meter"><i class="health" id="healthBar" style="width:100%"></i></div></div></div></div>
-<div class="career-card" id="rideCard"><small id="rideState">PASSENGER REQUEST</small><h3 id="rideTitle">Find a passenger</h3><p id="rideDescription">Follow the marked pickup. Stop near the passenger to accept a ride.</p><div class="nav-line" id="navLine"><span class="nav-arrow" id="navArrow">▲</span><span class="nav-text" id="navText">Pickup nearby</span></div><div class="career-actions"><button class="primary" id="rideAccept" disabled>Accept ride</button><button id="rideReject">Skip</button></div></div>
+<div class="career-card" id="rideCard"><small id="rideState">PASSENGER REQUEST</small><h3 id="rideTitle">Find a passenger</h3><p id="rideDescription">Follow the marked pickup. Stop near the passenger to accept a ride.</p><div class="nav-line" id="navLine"><span class="nav-arrow" id="navArrow">▲</span><span class="nav-text" id="navText">Pickup nearby</span></div><p class="reply-line" id="driverReply" hidden></p><div class="career-actions"><button class="primary" id="rideAccept" disabled>Accept ride</button><button id="rideReject">Skip</button></div></div>
 <div class="tool-buttons"><button id="horn" title="Horn (H)">Horn</button><button id="audioToggle" aria-pressed="false">Sound off</button><button id="garageOpen">Garage</button><button id="serviceNav">Fuel / repair</button></div>
 </aside>
 <div class="city-options"><button id="settingsToggle" aria-expanded="false">Settings ⚙</button><div class="settings-pop" id="settingsPanel" hidden><label for="graphicsQuality">Graphics <select id="graphicsQuality"><option>Low</option><option selected>Medium</option><option>High</option><option>Ultra</option></select></label><label for="lightingTime">Time <select id="lightingTime"><option value="cycle">Dynamic</option><option value="morning">Morning</option><option value="afternoon" selected>Afternoon</option><option value="evening">Evening</option><option value="night">Night</option></select></label><label for="headlightToggle">Headlights <select id="headlightToggle"><option value="auto">Auto</option><option value="on">On</option><option value="off">Off</option></select></label><small id="performanceText">Adaptive rendering</small></div></div>
 <div id="notification" class="notice" role="status" hidden></div>
 <div class="garage-backdrop" id="garageModal" hidden><section class="garage-panel" role="dialog" aria-modal="true" aria-label="Garage and driver progression"><header><h2>Rickshaw garage</h2><button class="close-panel" id="garageClose" aria-label="Close garage">×</button></header><p id="garageSummary"></p><h3>Maintenance</h3><div class="garage-row"><div><strong>Refuel</strong><small id="fuelCost">Drive to the fuel stop.</small></div><button class="panel-btn primary" id="buyFuel">Buy fuel</button></div><div class="garage-row"><div><strong>Repair rickshaw</strong><small id="repairCost">Drive to the repair stop.</small></div><button class="panel-btn" id="buyRepair">Repair</button></div><h3>Fleet and accessories</h3><div class="garage-row"><div><strong>Classic CNG</strong><small>Standard 1986-inspired auto • balanced</small></div><button class="panel-btn" id="classicSelect">Use</button></div><div class="garage-row"><div><strong>Touring Deluxe</strong><small>₹400 · 120 XP · improved acceleration and brakes</small></div><button class="panel-btn" id="deluxeSelect">Unlock</button></div><div class="garage-row"><div><strong>Roof rack</strong><small>₹80 · functional cosmetic upgrade</small></div><button class="panel-btn" id="rackSelect">Buy</button></div><h3>Body paint</h3><div class="tool-buttons" id="paintChoices"><button class="swatch" style="background:#197147" data-paint="green" aria-label="Green paint"></button><button class="swatch" style="background:#23282c" data-paint="black" aria-label="Black paint"></button><button class="swatch" style="background:#963e33" data-paint="red" aria-label="Red paint"></button><button class="swatch" style="background:#244c72" data-paint="blue" aria-label="Blue paint"></button></div><h3>Daily target</h3><p id="dailyTarget"></p></section></div>
 
+<div class="garage-backdrop" id="profileModal" hidden><section class="garage-panel profile-panel" role="dialog" aria-modal="true" aria-labelledby="profileTitle"><header><h2 id="profileTitle">Driver profile</h2><button class="close-panel" id="profileClose" aria-label="Close profile">×</button></header><p id="profileIntro">Create a local driver ID to save your game on this device. No sign-up required.</p><label for="playerName">Driver name</label><input id="playerName" placeholder="Your name" maxlength="40" autocomplete="off"><div class="profile-id" id="profileId">New driver ID</div><p class="profile-status" id="profileStatus"></p><div class="profile-actions"><button class="panel-btn primary" id="profileSave">Create local ID</button><button class="panel-btn" id="installGame">Install game</button></div><div class="profile-actions"><button class="panel-btn" id="backupExport">Export save</button><button class="panel-btn" id="backupImport">Import save</button></div><input id="backupFile" type="file" accept=".json,application/json" hidden><p class="profile-help" id="installHelp">Local saves stay on this device. Export a backup before clearing app data or moving to another device.</p></section></div>
 <div id="renderProgress" class="render-overlay" hidden><div class="render-box" role="dialog" aria-label="Cinematic frame rendering"><strong>Rendering cinematic frame</strong><p>Motion blur and 50 mm f/1.8 depth of field</p><div class="count"><span>Samples</span><span id="renderCount">0 / 56</span></div><progress id="renderProgressBar" max="56" value="0"></progress><button id="cancelRender">Cancel render</button></div></div>
 <div id="loading" class="loading"><div><strong>Seafront Rickshaw</strong><p id="loadMessage">Building the city streets…</p></div></div>
 <script type="module">
@@ -446,7 +449,7 @@ for(const side of [-1,1])for(let j=0;j<13;j++){
  o.rotation.x=(scuffRand()-.5)*.28;
 }
 // Tapered sculpted front cowl, full forward fender.
-const cowl=shape(body,new THREE.CylinderGeometry(.39,.50,.61,4),green,0,.66,.78);cowl.rotation.y=Math.PI/4;cowl.scale.set(.89,1,1.03);
+const cowl=ell(body,0,.67,.77,.43,.36,.38,green,24);box(body,.65,.24,.37,green,0,.55,.83);ell(body,0,.77,1.01,.33,.19,.14,green,20);
 box(body,.74,.08,.085,yellow,0,.84,1.00);
 ell(body,0,.39,1.02,.195,.16,.37,green);
 box(body,.42,.13,.10,deepGreen,0,.51,1.12);
@@ -466,8 +469,8 @@ for(const s of [-1,1]){
  ell(body,s*.70,1.29,.883,.058,.055,.007,steel);
 }
 // Yellow low-poly canopy, curved shoulders and rear canvas.
-const canopyShape=new THREE.Shape();canopyShape.moveTo(-.65,0);canopyShape.lineTo(-.60,.11);canopyShape.lineTo(-.47,.19);canopyShape.lineTo(.47,.19);canopyShape.lineTo(.60,.11);canopyShape.lineTo(.65,0);canopyShape.closePath();
-const roof=shape(body,new THREE.ExtrudeGeometry(canopyShape,{depth:1.84,bevelEnabled:false}),yellow,0,1.59,-1.16);
+const canopyShape=new THREE.Shape();canopyShape.moveTo(-.65,0);canopyShape.quadraticCurveTo(-.63,.16,-.45,.19);canopyShape.quadraticCurveTo(0,.23,.45,.19);canopyShape.quadraticCurveTo(.63,.16,.65,0);canopyShape.closePath();
+const roof=shape(body,new THREE.ExtrudeGeometry(canopyShape,{depth:1.84,bevelEnabled:true,bevelThickness:.017,bevelSize:.015,bevelSegments:2,curveSegments:8}),yellow,0,1.59,-1.16);
 box(body,1.23,.32,.055,yellow,0,1.46,-1.115);
 box(body,.78,.19,.065,black,0,1.46,-1.153);
 box(body,.69,.135,.07,glass,0,1.46,-1.159,false);
@@ -494,6 +497,30 @@ const gauge=new THREE.Group();gauge.position.set(0,.933,.76);gauge.rotation.x=-M
 cyl(gauge,.073,.073,.026,black,0,0,0,32);cyl(gauge,.060,.060,.004,0xe1dfcb,0,.015,0,32,false);
 for(let i=0;i<9;i++){const a=-Math.PI*.75+i*Math.PI*1.5/8;const mark=box(gauge,.003,.001,.010,0x41484a,Math.sin(a)*.048,.018,Math.cos(a)*.048,false);mark.rotation.y=a}
 const speedNeedle=new THREE.Group();speedNeedle.position.y=.021;gauge.add(speedNeedle);box(speedNeedle,.004,.004,.052,0xbb422e,0,0,.023,false);
+// India-style black/yellow auto: padded vinyl upholstery, trim, meter, functional handle and dashboard.
+const vinyl=new THREE.MeshPhysicalMaterial({color:0x292b28,roughness:.61,clearcoat:.12});
+ell(body,0,.998,-.71,.56,.09,.25,vinyl,16);box(body,1.09,.44,.09,vinyl,0,1.20,-1.00);
+for(const x of [-.42,-.21,0,.21,.42]){rod(body,[x,1.02,-.95],[x,1.36,-.95],.006,0x71716a,6);rod(body,[x,1.075,-.87],[x,1.06,-.54],.005,0x77756e,6)}
+ell(body,0,.745,.27,.25,.07,.25,vinyl);box(body,.41,.31,.085,vinyl,0,.90,.08);
+for(let i=0;i<13;i++)box(body,1.04,.012,.016,0x242a28,0,.558,-.72+i*.092,false);
+box(body,.54,.08,.16,0x303735,0,.86,.65);box(body,.15,.105,.115,0x232b29,-.25,.97,.70);box(body,.114,.048,.006,0x99ab75,-.25,.982,.637,false);
+for(const side of [-1,1]){
+ rod(handle,[side*.17,0,-.015],[side*.255,-.018,-.09],.012,steel,8);
+ rod(body,[side*.50,1.48,-.45],[side*.50,1.48,.34],.016,steel,6);
+ rod(body,[side*.57,.88,-1.02],[side*.57,.88,-.24],.012,steel,6);
+ box(body,.022,.035,.20,0xef9a37,side*.607,.72,.35,false);
+ box(body,.045,.17,.40,0x353c39,side*.57,1.42,-.95);
+ box(body,.04,.20,.12,0x4a4b44,side*.55,1.12,-1.055);
+ ell(body,side*.32,.77,1.105,.074,.052,.018,0xe3a63e,12);
+ rod(body,[side*.36,.57,1.09],[side*.12,.57,1.13],.011,steel,8);
+}
+rod(wind,[-.25,-.25,.034],[.19,.20,.034],.009,black,6);
+rod(wind,[.19,.20,.034],[.27,.23,.034],.012,black,6);
+for(let k=0;k<7;k++)box(body,.36,.013,.013,0x232a28,0,.74+k*.019,-1.179,false);
+box(body,.44,.112,.018,0xe5c75d,0,.60,1.14,false);box(body,.44,.112,.018,0xe5c75d,0,.53,-1.24,false);
+const driverFace=new THREE.Group();body.add(driverFace);driverFace.position.set(0,1.42,.34);
+for(const side of [-1,1]){ell(driverFace,side*.039,.027,.094,.012,.009,.006,0x33312b,8);ell(driverFace,side*.109,-.008,0,.018,.035,.022,0xb77e53,8);}
+ell(driverFace,0,-.008,.112,.020,.030,.018,0xb77e53,8);ell(driverFace,0,-.045,.102,.044,.009,.008,0x392d26,8);
 // Three independently rotating wheel assemblies, along the X axles.
 const wheels=[];let frontPivot;
 function wheel(x,z,front=false){
@@ -634,6 +661,9 @@ function facade(g,x,z,w,d,h,col,rng,kind){
   for(let k=0;k<n;k++){
    const t=(k+.5)*spacing,shutter=[0x677b70,0x7b7770,0x697d83,0x766354][Math.floor(rng()*4)];
    frontBox(t,1.23,spacing*.76,2.1,.07,shutter);
+   if((k+kind)%4!==1){for(let line=0;line<8;line++)frontBox(t,.38+line*.23,spacing*.70,.017,.074,0x555f5c,.005);}
+   else{frontBox(t-.23*spacing,.70,spacing*.13,.36,.135,0xc2aa79,.07);frontBox(t+.22*spacing,.66,spacing*.15,.24,.14,0x827148,.08);frontBox(t,1.58,spacing*.54,.035,.10,0xb2b799,.08);}
+
    if((k+kind)%4===1){frontBox(t,1.25,spacing*.68,1.91,.091,0x3d4b47,.027);frontBox(t-.19*spacing,1.30,spacing*.28,1.72,.101,0x536a70,.045);frontBox(t+.17*spacing,.88,spacing*.31,.07,.13,0xb0a18a,.059);}
    if(!renderer.isSoftware&&(k+kind)%3===0){frontBox(t,2.15,spacing*.74,.09,.09,0x9a6757,.13);frontBox(t,.28,spacing*.75,.13,.09,0x9a6757,.09);}
 
@@ -651,7 +681,8 @@ function facade(g,x,z,w,d,h,col,rng,kind){
     frontBox(t,y-.60,spacing*.52,.10,.20,trim);
     if((k+f+kind)%3===0){
      frontBox(t,y-.68,spacing*.83,.13,.73,trim,.03);frontBox(t,y-.35,spacing*.83,.07,.055,dark,.72);
-     for(let j=0;j<3;j++)frontBox(t+(j-1)*spacing*.29,y-.49,.035,.40,.06,dark,.72);
+     for(let j=0;j<5;j++)frontBox(t+(j-2)*spacing*.17,y-.49,.035,.40,.06,dark,.72);
+     if((k+f+kind)%2===0)frontBox(t+.16*spacing,y-.38,.19,.39,.07,[0xad786a,0xb9af89,0x66878b][(k+f+kind)%3],.75);
     }
    }
   }
@@ -852,9 +883,15 @@ function trafficFits(p,w,l){
  const sn=Math.sin(p.heading),cs=Math.cos(p.heading);for(const a of [-w/2,w/2])for(const b of [-l/2,l/2])if(!onRoad(p.x+a*cs+b*sn,p.z-a*sn+b*cs,.025))return false;
  return !parkedObstacles.some(o=>overlapVehicles(p,w,l,{x:o.x,z:o.z,heading:0},o.w,o.d,.02))
 }
+function ellipseAutoDetails(g){
+ ell(g,0,.69,.88,.34,.26,.22,0x2c302c,12);ell(g,0,.39,.86,.18,.15,.32,0x2c302c,10);
+ box(g,.76,.048,.06,0xd5aa44,0,.84,1.09);const l=cyl(g,.089,.089,.025,0xf5e3b0,0,.78,1.11,12,false);l.rotation.x=Math.PI/2;
+ for(const side of [-1,1]){box(g,.025,.031,1.1,0xd2a745,side*.574,.80,-.25,false);ell(g,side*.57,1.26,.65,.065,.055,.025,0xa6ada2,8);}
+}
 function movingVehicle(kind,seed){
  const g=new THREE.Group(),rng=random(seed),bus=kind==='bus',scooter=['scooter','motorcycle','bicycle'].includes(kind),cycle=kind==='bicycle',auto=kind==='auto',taxi=kind==='taxi',w=bus?2.13:scooter?.73:auto?1.19:1.34,d=bus?6.1:scooter?1.78:auto?2.36:3.42,r=bus?.40:cycle?.32:scooter?.23:auto?.235:.265,col=taxi?0x29312f:bus?0xa73129:[0x6b8f8d,0xa99b76,0xc6b9a2,0x617787,0x844e47][Math.floor(rng()*5)],wheelGroups=[];
- if(auto){box(g,1.12,.40,1.65,0x205b3f,0,.57,-.26);box(g,.65,.47,.52,0x205b3f,0,.72,.84);box(g,1.18,.18,1.65,0xd0a53d,0,1.61,-.22);for(const sx of [-1,1]){rod(g,[sx*.52,.79,-.96],[sx*.52,1.61,-.96],.035,0x343d38,6);rod(g,[sx*.43,.78,.56],[sx*.51,1.61,.56],.034,0x343d38,6);}box(g,.89,.53,.021,0x607c82,0,1.22,.60,false);ell(g,0,1.28,.10,.105,.13,.10,0xb37a53,8);box(g,.82,.38,.40,0x51544b,0,.84,-.65);
+ if(auto){box(g,1.12,.40,1.65,0x2c302c,0,.57,-.26);box(g,.65,.47,.52,0x2c302c,0,.72,.84);box(g,1.18,.18,1.65,0xd0a53d,0,1.61,-.22);for(const sx of [-1,1]){rod(g,[sx*.52,.79,-.96],[sx*.52,1.61,-.96],.035,0x343d38,6);rod(g,[sx*.43,.78,.56],[sx*.51,1.61,.56],.034,0x343d38,6);}box(g,.89,.53,.021,0x607c82,0,1.22,.60,false);ell(g,0,1.28,.10,.105,.13,.10,0xb37a53,8);box(g,.82,.38,.40,0x51544b,0,.84,-.65);
+ ellipseAutoDetails(g);
  }else if(cycle){rod(g,[0,r,-.61],[0,.77,.05],.025,col,6);rod(g,[0,.77,.05],[0,r,.61],.026,col,6);rod(g,[0,r,-.61],[0,r,.61],.022,col,6);rod(g,[0,r,.61],[0,.99,.53],.025,black,6);rod(g,[-.25,.99,.53],[.25,.99,.53],.024,black,6);box(g,.25,.07,.18,black,0,.82,-.11);ell(g,0,1.11,.03,.17,.25,.12,0x6d7e70,9);ell(g,0,1.43,.09,.105,.12,.1,0xa87e58,8);for(const side of [-1,1]){rod(g,[side*.10,1.18,.04],[side*.21,.98,.53],.035,0xb0835e,6);rod(g,[side*.11,.93,-.10],[side*.13,.51,.03],.042,0x52544d,6);}
  }else if(scooter){
   ell(g,0,.53,-.17,.31,.27,.57,col,10);box(g,.48,.12,.55,0x333d3b,0,.81,-.18);rod(g,[0,.24,.62],[0,.93,.54],.06,col);rod(g,[-.28,.92,.57],[.28,.92,.57],.03,black);ell(g,0,.9,.57,.12,.1,.08,0xe9d7aa);
@@ -866,6 +903,10 @@ function movingVehicle(kind,seed){
  }else{
   box(g,w,.52,d,col,0,.58,0);box(g,w*.86,.49,d*.55,0x537079,0,1.08,-.08);box(g,w*.91,.105,d*.58,taxi?0xe1b54b:col,0,1.36,-.08);
   for(const s of [-1,1]){box(g,.035,.44,.08,col,s*w*.44,1.09,-.08,false);box(g,.19,.15,.028,0xf9e2ac,s*w*.32,.64,d/2+.019,false);box(g,.16,.12,.028,0x9c3028,s*w*.32,.61,-d/2-.019,false)}
+  ell(g,0,.75,d*.32,w*.46,.13,d*.19,col,12);ell(g,0,.72,-d*.34,w*.46,.12,d*.17,col,12);
+  box(g,w*.64,.19,.025,0x545a55,0,.58,d/2+.035,false);
+  for(let k=0;k<5;k++)box(g,w*.60,.009,.008,0xa7aaa2,0,.51+k*.031,d/2+.051,false);
+  for(const side of [-1,1]){box(g,.025,.10,.24,0x606862,side*w*.515,.88,.27,false);box(g,.028,.10,.21,0xa1a396,side*w*.515,.71,-.26,false);}
   if(taxi)box(g,.32,.105,.2,0xe2b74f,0,1.45,.03,false);box(g,w,.075,.075,0xaaa99a,0,.36,d/2+.04);box(g,w,.075,.075,0xaaa99a,0,.36,-d/2-.04);
  }
  for(const x of scooter?[0]:auto?[0,-w/2+.07,w/2-.07]:[-w/2+.03,w/2-.03])for(const z of [d*.32,-d*.32]){if(auto&&((x===0&&z<0)||(x!==0&&z>0)))continue;
@@ -1068,8 +1109,8 @@ function syncCameraUI(){
  $('#cameraRight').setAttribute('aria-label',inside?'Look right':'Orbit camera right');
  $('#cameraLeft').title=inside?'Look left 15°':'Rotate camera left 30°';$('#cameraRight').title=inside?'Look right 15°':'Rotate camera right 30°';
  $('.camera-title').textContent=inside?'LOOK':'CAMERA';
- $('.camera-hint b').textContent=inside?'Drag to look · Scroll to zoom':'Drag to orbit · Scroll to zoom';
- $('.camera-hint span').textContent=inside?'Swipe to look · Pinch to zoom':'Swipe to orbit · Pinch to zoom';
+ $('.camera-hint b').textContent=inside?'Drag to look':'Drag to orbit';
+ $('.camera-hint span').textContent=inside?'Swipe to look':'Swipe to orbit';
 }
 function choosePreset(name){
  if(!Object.hasOwn(presets,name))return;
@@ -1092,7 +1133,7 @@ function drawState({x,z,distance,speed:velocity,heading=0,steering=0,time},{lens
  driverTorso.rotation.z=(mode==='drive'?(live.roll||0):0)*.7;driverTorso.rotation.y=steering*.32;driverHead.rotation.y=steering*.55;driverHair.rotation.y=steering*.55;
 
  for(const w of wheels)w.rotation.x=(mode==='drive'?(live.wheelDistance??0):distance)/wheelR;frontPivot.rotation.y=steering;handle.rotation.y=steering;speedNeedle.rotation.y=-Math.PI*.75+clamp(velocity*3.6/60,0,1)*Math.PI*1.5;
- driverTorso.visible=driverHead.visible=driverHair.visible=cameraRig.preset!=='driver';glass.opacity=insideView()?.16:.28;
+ driverFace.rotation.y=steering*.55;driverTorso.visible=driverHead.visible=driverHair.visible=driverFace.visible=cameraRig.preset!=='driver';glass.opacity=insideView()?.16:.28;
  // Tile visibility depends only on position and backend. A small local district is drawn at once.
  const viewRadius=renderer.isSoftware?Math.min(64,quality.view):quality.view;
  for(const b of cityGroups)b.g.visible=!!b.g.userData.long||(Math.abs(b.x-x)<viewRadius+30&&Math.abs(b.z-z)<viewRadius+26);
@@ -1105,13 +1146,13 @@ function drawState({x,z,distance,speed:velocity,heading=0,steering=0,time},{lens
   const yaw=heading+cameraRig.lookYaw,pitch=cameraRig.lookPitch;
   camera.lookAt(camera.position.x+Math.sin(yaw)*Math.cos(pitch),camera.position.y+Math.sin(pitch),camera.position.z+Math.cos(yaw)*Math.cos(pitch));
  }else{
-  const actualRadius=cameraRig.radius*(camera.aspect<.85?.82:1),horizontal=actualRadius*Math.cos(cameraRig.pitch);
-  let orbitX=Math.sin(theta)*horizontal,orbitZ=-Math.cos(theta)*horizontal;
-  // Prevent chase/orbit camera clipping deep into city buildings. Shorten horizontal arm at curbs.
-  if(cameraRig.pitch<rad(48)&&!onRoad(x+orbitX,z+orbitZ,-1.05)&&x>1){
-   let f=1;while(f>.25&&!onRoad(x+orbitX*f,z+orbitZ*f,-.9))f-=.08;orbitX*=f;orbitZ*=f;
+  const actualRadius=cameraRig.radius*(camera.aspect<.85?.82:1);
+  // Fixed follow radius; if a curb/building blocks the arm, elevate the angle rather than zoom.
+  let pitch=cameraRig.pitch,orbitX=Math.sin(theta)*actualRadius*Math.cos(pitch),orbitZ=-Math.cos(theta)*actualRadius*Math.cos(pitch);
+  if(x>1)while(pitch<rad(85)&&!onRoad(x+orbitX,z+orbitZ,-1.05)){
+   pitch=Math.min(rad(85),pitch+rad(5));orbitX=Math.sin(theta)*actualRadius*Math.cos(pitch);orbitZ=-Math.cos(theta)*actualRadius*Math.cos(pitch);
   }
-  camera.position.set(x+orbitX,.98+actualRadius*Math.sin(cameraRig.pitch),z+orbitZ);
+  camera.position.set(x+orbitX,.98+actualRadius*Math.sin(pitch),z+orbitZ);
   camera.lookAt(x+Math.sin(heading)*.18,.98,z+Math.cos(heading)*.18);
  }
  // Keep the selected focal plane fixed while the lens centre moves over a 27.78 mm circle.
@@ -1247,13 +1288,16 @@ const JOB_DESTINATIONS=[
 const SERVICES=[{name:'Fuel station',x:0,z:-53,curbX:4.2,curbZ:-53,kind:'fuel'},{name:'Auto repair workshop',x:32,z:-41,curbX:36.6,curbZ:-41,kind:'repair'}];
 const PICKUPS=[{name:'Seafront promenade',x:-1.45,z:-39,curbX:-4.15,curbZ:-39},{name:'Irani café',x:1.6,z:2,curbX:4.2,curbZ:2},{name:'Old bazaar',x:32,z:6,curbX:27.4,curbZ:6},{name:'Chawl lane',x:54,z:55,curbX:50.95,curbZ:55},{name:'Mill district',x:78,z:99,curbX:82.6,curbZ:99},{name:'Market road',x:112,z:94,curbX:117.6,curbZ:94},{name:'Taxi stand',x:154,z:32,curbX:149.4,curbZ:32},{name:'Railway station',x:32,z:-58,curbX:36.6,curbZ:-58}];
 const CAREER_KEY='indian-rickshaw-career-v1',fullTank=3.5;
-const defaultCareer={cash:250,xp:0,rides:0,ratingSum:0,fuel:fullTank,condition:100,deluxe:false,vehicle:'classic',rack:false,paint:'green',daily:0,day:'',goalPaid:false};
+const defaultCareer={cash:250,xp:0,rides:0,ratingSum:0,fuel:fullTank,condition:100,deluxe:false,vehicle:'classic',rack:false,paint:'black',daily:0,day:'',goalPaid:false};
 function todayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function readCareer(){let c={...defaultCareer};try{const data=JSON.parse(localStorage.getItem(CAREER_KEY)||'null');if(data&&typeof data==='object')for(const k of Object.keys(c))if(typeof data[k]===typeof c[k])c[k]=data[k]}catch{}c.cash=Math.max(0,Number.isFinite(c.cash)?c.cash:250);c.fuel=clamp(c.fuel,0,fullTank);c.condition=clamp(c.condition,0,100);return c}
+const PROFILE_KEY='indian-rickshaw-profile-v2';
+function readProfile(){try{const r=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null');return r&&r.version===2&&/^AUTO-[A-F0-9]{12}$/.test(r.id)&&typeof r.name==='string'?r:null}catch{return null}}
+let profile=readProfile();
 const career=readCareer();
 function resetDay(){if(career.day!==todayKey()){career.day=todayKey();career.daily=0;career.goalPaid=false}}
 resetDay();
-function saveCareer(){try{localStorage.setItem(CAREER_KEY,JSON.stringify(career))}catch{}}
+function saveCareer(){try{localStorage.setItem(CAREER_KEY,JSON.stringify(career));if(profile)persistProfile()}catch{}}
 const showMoney=v=>'₹'+Math.round(v);
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 function nearestIndex(a,v){let idx=0;for(let i=1;i<a.length;i++)if(Math.abs(a[i]-v)<Math.abs(a[idx]-v))idx=i;return idx}
@@ -1275,10 +1319,14 @@ function routeDirections(from,to){
  if(iu===iv&&Math.abs(from.x-xs[iu])<xw[iu]/2&&Math.abs(to.x-xs[iv])<xw[iv]/2||ju===jv&&Math.abs(from.z-zs[ju])<zw[ju]/2&&Math.abs(to.z-zs[jv])<zw[jv]/2){const direct=dist(from,to);if(direct<best.length)best={points:[from,to],length:direct}}
  best.points=best.points.filter((p,i,pts)=>!i||dist(p,pts[i-1])>.5);return best;
 }
-let ride=null,rideCounter=0,serviceTarget=null,noticeUntil=0,lastHudUpdate=-1,lastSaveTime=0,lastCollision=-100,lastSpoken='',audioEnabled=false,garagePaused=false;
+let ride=null,rideCounter=0,serviceTarget=null,noticeUntil=0,lastHudUpdate=-1,lastSaveTime=0,lastCollision=-100,lastSpoken='',audioEnabled=false,garagePaused=false,profilePaused=false;
 const jobRandom=random(198612+career.rides*101);
 function notify(message,seconds=3.5){$('#notification').textContent=message;$('#notification').hidden=false;noticeUntil=performance.now()+seconds*1000}
-function speak(message){notify(message,4.5);lastSpoken=message;if(!audioEnabled||!('speechSynthesis'in window))return;try{const hindi={'Rickshaw wale bhaiya, rukna!':'रिक्शा वाले भैया, रुकना!','Bhaiya, station chaloge?':'भैया, स्टेशन चलोगे?','Bhaiya, hospital chaloge?':'भैया, हॉस्पिटल चलोगे?','Bhaiya, school chaloge?':'भैया, स्कूल चलोगे?','Bhaiya, bazaar chaloge?':'भैया, बाज़ार चलोगे?','Bhaiya, airport chaloge?':'भैया, एयरपोर्ट चलोगे?','Kitna loge bhaiya?':'कितना लोगे भैया?','Bhaiya, thoda jaldi chalo.':'भैया, थोड़ा जल्दी चलो।','Yahin rok do bhaiya.':'यहीं रोक दो भैया।','Thank you bhaiya, ye lo paise.':'थैंक यू भैया, ये लो पैसे।'};const u=new SpeechSynthesisUtterance(message);const voices=speechSynthesis.getVoices(),voice=voices.find(v=>/^hi(?:-|_)/i.test(v.lang))||voices.find(v=>/en-IN/i.test(v.lang));if(voice)u.voice=voice;u.lang=voice?.lang||'hi-IN';if(/^hi/i.test(u.lang)&&hindi[message])u.text=hindi[message];u.rate=.93;u.pitch=1.02;speechSynthesis.speak(u)}catch{}}
+const hindi={'Rickshaw wale bhaiya, rukna!':'रिक्शा वाले भैया, रुकना!','Bhaiya, station chaloge?':'भैया, स्टेशन चलोगे?','Bhaiya, hospital chaloge?':'भैया, हॉस्पिटल चलोगे?','Bhaiya, school chaloge?':'भैया, स्कूल चलोगे?','Bhaiya, bazaar chaloge?':'भैया, बाज़ार चलोगे?','Bhaiya, airport chaloge?':'भैया, एयरपोर्ट चलोगे?','Kitna loge bhaiya?':'कितना लोगे भैया?','Bhaiya, thoda jaldi chalo.':'भैया, थोड़ा जल्दी चलो।','Yahin rok do bhaiya.':'यहीं रोक दो भैया।','Thank you bhaiya, ye lo paise.':'थैंक यू भैया, ये लो पैसे।'};
+Object.assign(hindi,{'Haan bhaiya, baith jaiye.':'हाँ भैया, बैठ जाइए।','Meter se chalenge, bhaiya.':'मीटर से चलेंगे, भैया।','Ji bhaiya, jaldi pahunchayenge.':'जी भैया, जल्दी पहुँचाएंगे।','Ji, yahin rokta hoon.':'जी, यहीं रोकता हूँ।','Shukriya bhaiya, phir milenge.':'शुक्रिया भैया, फिर मिलेंगे।','Maaf kijiye, agli baar.':'माफ़ कीजिए, अगली बार।'});
+function voiceLine(message,role){if(!audioEnabled)return;const native=window.RickshawNative;if(native?.speak){try{native.speak(hindi[message]||message,role);return}catch{}}if(!('speechSynthesis'in window))return;try{const u=new SpeechSynthesisUtterance(message),voices=speechSynthesis.getVoices(),voice=voices.find(v=>/^hi(?:-|_)/i.test(v.lang))||voices.find(v=>/en-IN/i.test(v.lang));if(voice)u.voice=voice;u.lang=voice?.lang||'hi-IN';if(/^hi/i.test(u.lang)&&hindi[message])u.text=hindi[message];u.rate=role==='Driver'?.91:.95;u.pitch=role==='Driver'?.85:1.08;speechSynthesis.speak(u)}catch{}}
+function speak(message,reply=''){notify('Passenger: '+message,4.5);lastSpoken=message;voiceLine(message,'Passenger');if(reply){const el=$('#driverReply');el.textContent='Driver: '+reply;el.hidden=false;voiceLine(reply,'Driver');}}
+function driverSpeak(message){const el=$('#driverReply');el.textContent='Driver: '+message;el.hidden=false;notify('Driver: '+message,4);voiceLine(message,'Driver')}
 let engine=null;
 function initSound(){
  if(engine)return;try{const AudioContext=window.AudioContext||window.webkitAudioContext;if(!AudioContext)return;const ac=new AudioContext(),gain=ac.createGain(),filter=ac.createBiquadFilter(),osc=ac.createOscillator(),sub=ac.createOscillator(),subGain=ac.createGain();
@@ -1289,7 +1337,7 @@ let lastHorn=-100,hornUntil=-100;
 function horn(trafficHorn=false){if(!trafficHorn&&mode==='drive'){lastHorn=live.time;hornUntil=live.time+1.25;notify('Horn',.8)}if(!audioEnabled)return;initSound();if(!engine)return;const ac=engine.ac;ac.resume().catch(()=>{});const gain=ac.createGain(),fil=ac.createBiquadFilter();fil.type='lowpass';fil.frequency.value=1900;gain.gain.setValueAtTime(0,ac.currentTime);gain.gain.linearRampToValueAtTime(trafficHorn?.025:.10,ac.currentTime+.035);gain.gain.setValueAtTime(trafficHorn?.025:.10,ac.currentTime+.23);gain.gain.linearRampToValueAtTime(0,ac.currentTime+.38);fil.connect(gain).connect(ac.destination);
  for(const f of [405,495]){const o=ac.createOscillator();o.type='square';o.frequency.value=f+(trafficHorn?72:0);o.connect(fil);o.start();o.stop(ac.currentTime+.4)}
 }
-function updateSound(){if(!engine)return;const now=engine.ac.currentTime,rpm=live.rpm||1100,enabled=audioEnabled&&mode==='drive'&&!garagePaused;engine.osc.frequency.setTargetAtTime(rpm/60,now,.10);engine.sub.frequency.setTargetAtTime(rpm/120,now,.10);engine.filter.frequency.setTargetAtTime(130+rpm*.085,now,.07);engine.gain.gain.setTargetAtTime(enabled?(active('gas')?.065:.033)+Math.min(.028,Math.abs(live.speed)*.002):0,now,.12)}
+function updateSound(){if(!engine)return;const now=engine.ac.currentTime,rpm=live.rpm||1100,enabled=audioEnabled&&mode==='drive'&&!garagePaused&&!profilePaused;engine.osc.frequency.setTargetAtTime(rpm/60,now,.10);engine.sub.frequency.setTargetAtTime(rpm/120,now,.10);engine.filter.frequency.setTargetAtTime(130+rpm*.085,now,.07);engine.gain.gain.setTargetAtTime(enabled?(active('gas')?.065:.033)+Math.min(.028,Math.abs(live.speed)*.002):0,now,.12)}
 const passenger=pedestrianModel(7462);passenger.g.visible=false;
 const navMarker=new THREE.Group();scene.add(navMarker);const navGold=new THREE.MeshPhysicalMaterial({color:0xf8cc52,roughness:.45,emissive:0xf8ba40,emissiveIntensity:.75,transparent:true,opacity:.86});const ring=shape(navMarker,new THREE.TorusGeometry(.95,.065,8,30),navGold,0,.035,0,false);ring.rotation.x=-Math.PI/2;
 const pin=shape(navMarker,new THREE.ConeGeometry(.24,.48,10),navGold,0,1.2,0,false);pin.rotation.z=Math.PI;navMarker.visible=false;
@@ -1309,36 +1357,36 @@ function newRide(initial=false){
  const destination=initial?JOB_DESTINATIONS[0]:JOB_DESTINATIONS[(rideCounter+Math.floor(jobRandom()*JOB_DESTINATIONS.length))%JOB_DESTINATIONS.length],length=routeDirections(target,destination).length;
  const fare=Math.round(34+length*.19+(destination.urgent?10:0));
  ride={state:'request',pickup:target,dest:destination,estimate:fare,length,called:false,ask:false,started:0,driveDistance:0,satisfaction:100,collisionCount:0,progress:0,urgent:destination.urgent,stopCalled:false,lateCalled:false};
- passenger.g.visible=true;serviceTarget=null;lastHudUpdate=-Infinity;
+ passenger.g.visible=true;serviceTarget=null;lastHudUpdate=-Infinity;$('#driverReply').hidden=true;
 }
 function rideTarget(){if(serviceTarget)return serviceTarget;if(!ride)return null;return ride.state==='request'||ride.state==='boarding'?ride.pickup:ride.state==='active'||ride.state==='exiting'?ride.dest:null}
 function playerStoppedNear(target,radius=5){return !!target&&dist(live,target)<radius&&Math.abs(live.speed)<.55}
-function acceptRide(){if(mode!=='drive'||!ride||ride.state!=='request')return;if(!playerStoppedNear(ride.pickup,5.5)){notify('Stop beside the marked passenger first.');return}clearInputs();serviceTarget=null;ride.state='boarding';ride.progress=0;ride.boardFrom={x:ride.pickup.curbX,z:ride.pickup.curbZ};speak(ride.dest.dialog);lastHudUpdate=-Infinity;updateCareerHUD(true)}
+function acceptRide(){if(mode!=='drive'||!ride||ride.state!=='request')return;if(!playerStoppedNear(ride.pickup,5.5)){notify('Stop beside the marked passenger first.');return}clearInputs();serviceTarget=null;ride.state='boarding';ride.progress=0;ride.boardFrom={x:ride.pickup.curbX,z:ride.pickup.curbZ};speak(ride.dest.dialog,'Haan bhaiya, baith jaiye.');saveCareer();lastHudUpdate=-Infinity;updateCareerHUD(true)}
 function finishRide(){
  const rating=clamp(ride.satisfaction/20,1,5),tip=rating>=4.25?Math.round(ride.estimate*.15):0;
  const earned=ride.estimate+tip;career.cash+=earned;career.xp+=Math.round(15+rating*5+(ride.urgent?8:0));career.rides++;career.ratingSum+=rating;resetDay();career.daily+=earned;
  if(career.daily>=200&&!career.goalPaid){career.cash+=50;career.xp+=25;career.goalPaid=true;notify('Daily target reached! ₹50 bonus',5)}
- saveCareer();ride.state='complete';ride.completedAt=live.time;ride.earned=earned;ride.rating=rating;ride.tip=tip;speak('Thank you bhaiya, ye lo paise.');lastHudUpdate=-Infinity;
+ ride.state='complete';ride.completedAt=live.time;ride.earned=earned;ride.rating=rating;ride.tip=tip;speak('Thank you bhaiya, ye lo paise.','Shukriya bhaiya, phir milenge.');saveCareer();lastHudUpdate=-Infinity;
 }
-function cancelRide(){if(!ride)return;if(ride.state==='active'||ride.state==='boarding'){notify('Ride cancelled. No fare paid.');}newRide();updateCareerHUD(true)}
-function dropRide(){if(ride?.state!=='active'||!playerStoppedNear(ride.dest,6)){notify('Stop at the destination marker.');return}clearInputs();ride.state='exiting';ride.progress=0;speak('Yahin rok do bhaiya.');lastHudUpdate=-Infinity;}
+function cancelRide(){if(!ride)return;if(ride.state==='active'||ride.state==='boarding'){notify('Ride cancelled. No fare paid.');}newRide();driverSpeak('Maaf kijiye, agli baar.');saveCareer();updateCareerHUD(true)}
+function dropRide(){if(ride?.state!=='active'||!playerStoppedNear(ride.dest,6)){notify('Stop at the destination marker.');return}clearInputs();ride.state='exiting';ride.progress=0;speak('Yahin rok do bhaiya.','Ji, yahin rokta hoon.');saveCareer();lastHudUpdate=-Infinity;}
 function rideStep(dt){
- if(!ride||garagePaused)return;
+ if(!ride||garagePaused||profilePaused)return;
  if(ride.state==='request'){
   if(dist(live,ride.pickup)<16&&!ride.called){ride.called=true;speak('Rickshaw wale bhaiya, rukna!')}
   if(dist(live,ride.pickup)<7&&Math.abs(live.speed)<1&&!ride.ask){ride.ask=true;speak('Kitna loge bhaiya?')}
  }else if(ride.state==='boarding'){
-  ride.progress+=dt/1.35;if(ride.progress>=1){ride.state='active';ride.started=live.time;ride.driveDistance=live.distance;ride.deadline=ride.length/4.2+24;speak('Kitna loge bhaiya?');lastHudUpdate=-Infinity;}
+  ride.progress+=dt/1.35;if(ride.progress>=1){ride.state='active';ride.started=live.time;ride.driveDistance=live.distance;ride.deadline=ride.length/4.2+24;speak('Kitna loge bhaiya?','Meter se chalenge, bhaiya.');saveCareer();lastHudUpdate=-Infinity;}
  }else if(ride.state==='active'){
   const remaining=dist(live,ride.dest),elapsed=live.time-ride.started;
   if(Math.abs(live.speed)>12.5)ride.satisfaction=Math.max(20,ride.satisfaction-dt*.7);
   if(Math.abs(live.acceleration||0)>4.4)ride.satisfaction=Math.max(20,ride.satisfaction-dt*.25);
   if(Math.abs(live.steering*live.speed*live.speed)>10)ride.satisfaction=Math.max(20,ride.satisfaction-dt*.5);
   if(elapsed>ride.deadline)ride.satisfaction=Math.max(20,ride.satisfaction-dt*.6);
-  if(ride.urgent&&elapsed>ride.deadline*.55&&remaining>20&&!ride.lateCalled){ride.lateCalled=true;speak('Bhaiya, thoda jaldi chalo.')}
+  if(ride.urgent&&elapsed>ride.deadline*.55&&remaining>20&&!ride.lateCalled){ride.lateCalled=true;speak('Bhaiya, thoda jaldi chalo.','Ji bhaiya, jaldi pahunchayenge.')}
   if(dist(live,ride.dest)<11&&!ride.stopCalled){ride.stopCalled=true;speak('Yahin rok do bhaiya.')}
  }else if(ride.state==='exiting'){ride.progress+=dt/1.3;if(ride.progress>=1)finishRide()}
- else if(ride.state==='complete'&&live.time-ride.completedAt>9)newRide();
+ else if(ride.state==='complete'&&live.time-ride.completedAt>9){newRide();saveCareer();}
 }
 function updatePassenger(time,x,z,heading,liveMode){
  const g=passenger.g;g.visible=!!(liveMode&&ride);navMarker.visible=false;
@@ -1368,6 +1416,8 @@ function updateCareerHUD(force=false){
  else{$('#rideState').textContent='RIDE COMPLETE';$('#rideTitle').textContent='Earned '+showMoney(ride.earned);$('#rideDescription').textContent=ride.rating.toFixed(1)+' / 5 stars'+(ride.tip?' · '+showMoney(ride.tip)+' tip':'')+' · XP earned';accept.textContent='Next ride';accept.disabled=false;}
  reject.disabled=false;
 }
+for(const [z,rot,y] of [[1.154,0,.60],[-1.254,Math.PI,.53]]){const plaque=shape(body,signGeometry('MH 01 AT 1986',.39),0x272924,0,y,z,false);plaque.rotation.y=rot}
+const meterLabel=shape(body,signGeometry('FARE',.094),0x1c2e23,-.25,.982,.629,false);meterLabel.rotation.y=Math.PI;
 const roofRack=new THREE.Group();body.add(roofRack);for(const side of [-1,1])rod(roofRack,[side*.48,1.80,-1.04],[side*.48,1.80,.55],.025,steel,6);for(let i=0;i<4;i++)rod(roofRack,[-.48,1.80,-.95+i*.43],[.48,1.80,-.95+i*.43],.022,steel,6);roofRack.visible=career.rack;
 const paintOptions={green:0x197147,black:0x23282c,red:0x963e33,blue:0x244c72};
 const paintSurfaces=[];body.traverse(o=>{if(o.isMesh&&o.material.color&&(o.material.color.getHex()===green||o.material.color.getHex()===deepGreen)){o.material=addSkyOcclusion(o.material.clone(),true);paintSurfaces.push({m:o.material,deep:o.material.color.getHex()===deepGreen})}});
@@ -1386,11 +1436,11 @@ $('#classicSelect').onclick=()=>{career.vehicle='classic';saveCareer();garageRef
 $('#deluxeSelect').onclick=()=>{if(!career.deluxe){if(career.cash<400||career.xp<120)return;career.cash-=400;career.deluxe=true;}career.vehicle='deluxe';saveCareer();garageRefresh();updateCareerHUD(true)};
 $('#rackSelect').onclick=()=>{if(career.cash<80||career.rack)return;career.cash-=80;career.rack=true;applyPaint();saveCareer();garageRefresh();updateCareerHUD(true)};
 for(const b of document.querySelectorAll('[data-paint]'))b.onclick=()=>{if(career.cash<35||career.paint===b.dataset.paint)return;career.cash-=35;career.paint=b.dataset.paint;applyPaint();saveCareer();garageRefresh();updateCareerHUD(true)};
-$('#rideAccept').onclick=()=>{if(serviceTarget)openGarage();else if(ride.state==='request')acceptRide();else if(ride.state==='active')dropRide();else if(ride.state==='complete')newRide()};
+$('#rideAccept').onclick=()=>{if(serviceTarget)openGarage();else if(ride.state==='request')acceptRide();else if(ride.state==='active')dropRide();else if(ride.state==='complete'){newRide();saveCareer()}};
 $('#rideReject').onclick=()=>{if(serviceTarget){serviceTarget=null;updateCareerHUD(true)}else cancelRide()};
 $('#serviceNav').onclick=()=>{serviceTarget=serviceTarget?.kind==='fuel'?SERVICES[1]:serviceTarget?.kind==='repair'?null:SERVICES[0];updateCareerHUD(true)};
 $('#horn').onclick=()=>horn();$('#audioToggle').onclick=()=>setSound(!audioEnabled);
-addEventListener('keydown',e=>{if(e.code==='KeyH'&&!e.repeat&&mode==='drive')horn();if(e.code==='KeyE'&&!e.repeat&&mode==='drive'&&!garagePaused)$('#rideAccept').click();if(e.code==='Escape'&&garagePaused)closeGarage()});
+addEventListener('keydown',e=>{if(profilePaused||e.target.matches('input,textarea'))return;if(e.code==='KeyH'&&!e.repeat&&mode==='drive')horn();if(e.code==='KeyE'&&!e.repeat&&mode==='drive'&&!garagePaused)$('#rideAccept').click();if(e.code==='Escape'&&garagePaused)closeGarage()});
 window.addEventListener('pagehide',saveCareer);
 newRide(true);
 const lightingPresets={
@@ -1436,7 +1486,7 @@ $('#settingsToggle').onclick=()=>{const panel=$('#settingsPanel');panel.hidden=!
 $('#graphicsQuality').onchange=()=>{syncQuality();resize();};$('#lightingTime').onchange=()=>{lightingMode=$('#lightingTime').value;cameraDirty=true;redrawCamera()};$('#headlightToggle').onchange=()=>{cameraDirty=true;redrawCamera()};
 
 function stepDrive(dt){
- if(garagePaused)return;
+ if(garagePaused||profilePaused)return;
  const locked=ride?.state==='boarding'||ride?.state==='exiting',gas=active('gas')&&!locked&&career.fuel>0,brake=active('brake')&&!locked,steer=Number(active('left'))-Number(active('right'));
  if(!brake)live.reverseHold=0;const before=live.speed,abs=Math.abs(before),mass=(career.vehicle==='deluxe'?375:350)+65+(ride?.state==='active'?64:0),wet=lastWetWheels.some(Boolean),mu=wet?.49:.76;
  const gear=before<-.1?-1:abs<4.2?1:abs<8?2:abs<12.5?3:4,ratios=[0,3.15,1.91,1.31,.94],ratio=ratios[Math.max(1,gear)],rpm=clamp(abs/.235*60/(2*Math.PI)*ratio*3.6,1050,6100);
@@ -1486,18 +1536,19 @@ function setOrbit(enabled){if(insideView())return;freeOrbit();const t=getModeTim
 function resetCamera(){choosePreset(cameraRig.preset);redrawCamera()}
 $('#viewPreset').addEventListener('change',e=>{choosePreset(e.target.value);redrawCamera()});
 $('#cameraLeft').addEventListener('click',()=>setYaw(-rad(30)));$('#cameraRight').addEventListener('click',()=>setYaw(rad(30)));$('#cameraOrbit').addEventListener('click',()=>setOrbit(!cameraRig.auto));$('#cameraReset').addEventListener('click',resetCamera);
-function zoomCamera(f){if(insideView())cameraRig.interiorFov=clamp(cameraRig.interiorFov*f,45,90);else{freeOrbit();cameraRig.radius=clamp(cameraRig.radius*f,4.2,11.5)}cameraDirty=true}
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
-const camPointers=new Map();let pinchDistance=0;
-canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();canvas.setPointerCapture(e.pointerId);camPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(camPointers.size===2){const [a,b]=camPointers.values();pinchDistance=Math.hypot(a.x-b.x,a.y-b.y)}});
+const camPointers=new Map();
+canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();canvas.setPointerCapture(e.pointerId);camPointers.set(e.pointerId,{x:e.clientX,y:e.clientY})});
 canvas.addEventListener('pointermove',e=>{const last=camPointers.get(e.pointerId);if(!last)return;const dx=e.clientX-last.x,dy=e.clientY-last.y;camPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(camPointers.size===2){const [a,b]=camPointers.values(),dist=Math.hypot(a.x-b.x,a.y-b.y);if(pinchDistance>0)zoomCamera(pinchDistance/Math.max(10,dist));pinchDistance=dist;}
- else if(insideView()){cameraRig.lookYaw=clamp(cameraRig.lookYaw-dx*.006,rad(-75),rad(75));cameraRig.lookPitch=clamp(cameraRig.lookPitch+dy*.004,rad(-28),rad(28));}else{freeOrbit();cameraRig.yaw-=dx*.006;cameraRig.pitch=clamp(cameraRig.pitch+dy*.004,rad(8),rad(85));}
- // Coalesce drag redraws; frame mode is redrawn on the next animation tick when paused.
+ if(camPointers.size!==1)return;
+ if(insideView()){cameraRig.lookYaw=clamp(cameraRig.lookYaw-dx*.006,rad(-75),rad(75));cameraRig.lookPitch=clamp(cameraRig.lookPitch+dy*.004,rad(-28),rad(28));}else{freeOrbit();cameraRig.yaw-=dx*.006;cameraRig.pitch=clamp(cameraRig.pitch+dy*.004,rad(8),rad(85));}
  cameraDirty=true;
 });
-function releaseCamera(e){camPointers.delete(e.pointerId);pinchDistance=0}canvas.addEventListener('pointerup',releaseCamera);canvas.addEventListener('pointercancel',releaseCamera);canvas.addEventListener('lostpointercapture',releaseCamera);
-canvas.addEventListener('wheel',e=>{e.preventDefault();zoomCamera(Math.exp(e.deltaY*.001))},{passive:false});
+function releaseCamera(e){camPointers.delete(e.pointerId)}canvas.addEventListener('pointerup',releaseCamera);canvas.addEventListener('pointercancel',releaseCamera);canvas.addEventListener('lostpointercapture',releaseCamera);
+canvas.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
+document.addEventListener('dblclick',e=>{if(!e.target.matches('input,textarea'))e.preventDefault()},{passive:false});
+for(const name of ['gesturestart','gesturechange','gestureend'])document.addEventListener(name,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 addEventListener('resize',resize);
 $('#driveMode').addEventListener('click',()=>selectMode('drive'));
 $('#autoMode').addEventListener('click',()=>selectMode('auto',{autoplay:true}));
@@ -1516,7 +1567,7 @@ for(const b of document.querySelectorAll('[data-drive]')){
 $('#shot').addEventListener('click',async()=>{if(cinemaJob)return;try{if(mode==='auto'&&!lastCinematic){const info=await renderCinematicFrame(currentTime,FPS);if(info.cancelled)return;}const a=document.createElement('a');a.download='seafront-frame-'+String(Math.round((mode==='drive'?live.time:currentTime)*FPS)).padStart(5,'0')+'.png';a.href=canvas.toDataURL('image/png');a.click()}catch(e){console.error(e);$('#status').textContent='RENDER FAILED'}});
 addEventListener('keydown',e=>{
  if(cinemaJob){if(e.code==='Escape')cancelCinema();return;}
- if(e.target.matches('select'))return;
+ if(profilePaused||e.target.matches('select,input,textarea'))return;
  if(e.code==='KeyV'&&!e.repeat){const names=Object.keys(presets);choosePreset(names[(names.indexOf(cameraRig.preset)+1)%names.length]);redrawCamera();return}
  if(mode==='drive'&&Object.values(aliases).flat().includes(e.code)){e.preventDefault();keys.add(e.code);refreshButtons();return}
  if(e.target.matches('button,input'))return;
@@ -1549,8 +1600,42 @@ window.populationInfo=()=>({pedestrians:pedestrians.length,vehicles:traffic.leng
 window.cityInfo=()=>({roads:roads.map(r=>({...r})),routeLength:cityRoute.length,routeAt,vehicleFits,position:{x:live.x,z:live.z,heading:live.heading,speed:live.speed}});
 window.careerInfo=()=>({career:{...career},ride:ride?{state:ride.state,pickup:ride.pickup,destination:ride.dest,fare:ride.estimate,satisfaction:ride.satisfaction,earned:ride.earned}:null,position:{x:live.x,z:live.z,heading:live.heading,speed:live.speed,gear:live.gear,rpm:live.rpm},services:SERVICES.map(p=>({...p})),graphics:graphicsMode,lighting:appliedLighting,traffic:traffic.length,pedestrians:pedestrians.length,route:rideTarget()?routeDirections(live,rideTarget()):null});
 window.sceneInfo=Object.freeze({wheelRadiusMetres:wheelR,speedMetresPerSecond:speed,vehicleLengthMetres:2.65,vehicleWidthMetres:1.30,vehicleHeightMetres:1.78,roadWidthMetres:roadWidth,skyEnvironmentBaked:!!skyEnvironmentTarget,sunDiameterDegrees:SUN_DIAMETER_DEG,shadowSamples:SUN_SAMPLES,citySizeMetres:[cityMaxX-cityMinX,cityMaxZ-cityMinZ],cityBlocks:(xs.length-1)*(zs.length-1),population:pedestrians.length,movingVehicles:traffic.length,cinemaSamples:CINEMA_SAMPLES,shutterFraction:SHUTTER_FRACTION,lensFocalMm:LENS_FOCAL_MM,fNumber:LENS_FSTOP,apertureRadiusMetres:LENS_RADIUS_M,routeLengthMetres:cityRoute.length,roadFresnelF0:.02,puddles:puddlePolys.length,sprayGravity:SPRAY_GRAVITY,sprayDragTiny:SPRAY_DRAG_TINY,sprayDragBig:SPRAY_DRAG_BIG,sprayEmissionHz:SPRAY_HZ,paintMaterial:'MeshPhysicalMaterial',paintRoughnessRange:[.2,.7],paintClearcoat:1,cameraPresets:Object.keys(presets),renderBackend:renderer.isSoftware?'canvas2d':'webgl2'});
+// A single on-device profile, with legacy career migration and portable JSON backups.
+const profileStatus=$('#profileStatus'),nativeApp=!!window.RickshawNative;
+function createLocalId(){const bytes=new Uint8Array(6);crypto.getRandomValues(bytes);return 'AUTO-'+Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('').toUpperCase()}
+function serializeProfile(){return {...profile,version:2,savedAt:new Date().toISOString(),career:{...career},drive:{x:live.x,z:live.z,heading:live.heading,time:live.time,distance:live.distance,wheelDistance:live.wheelDistance},ride:ride?{...ride,pickup:PICKUPS.indexOf(ride.pickup),dest:JOB_DESTINATIONS.indexOf(ride.dest)}:null,rideCounter,service:SERVICES.indexOf(serviceTarget),settings:{graphics:graphicsMode,lighting:lightingMode,view:cameraRig.preset,headlights:$('#headlightToggle').value}}}
+function persistProfile(){if(!profile)return false;try{const record=serializeProfile();localStorage.setItem(PROFILE_KEY,JSON.stringify(record));profile=record;profileStatus.textContent='Saved on this device · '+new Date(record.savedAt).toLocaleTimeString();return true}catch{profileStatus.textContent='Save failed. Storage may be full or disabled.';return false}}
+function restoreProfile(r){if(!r)return;const c=r.career||{};for(const k in defaultCareer){if(typeof c[k]===typeof defaultCareer[k]&&(typeof c[k]!=='number'||Number.isFinite(c[k])))career[k]=c[k]}
+ career.cash=Math.max(0,career.cash);career.xp=Math.max(0,career.xp);career.rides=Math.max(0,career.rides);career.fuel=clamp(career.fuel,0,fullTank);career.condition=clamp(career.condition,0,100);resetDay();applyPaint();
+ const d=r.drive;if(d&&['x','z','heading','time','distance','wheelDistance'].every(k=>Number.isFinite(d[k]))&&vehicleFits(d.x,d.z,d.heading)){
+ Object.assign(live,{x:d.x,z:d.z,heading:d.heading,time:Math.max(0,d.time),distance:Math.max(0,d.distance),wheelDistance:d.wheelDistance,speed:0,steering:0,acceleration:0,roll:0,pitch:0,sprayTick:Math.floor(d.time*SPRAY_HZ)});
+ lastSaveTime=live.time;liveSprayEvents.length=0;
+ const rr=r.ride;if(rr&&PICKUPS[rr.pickup]&&JOB_DESTINATIONS[rr.dest]&&['request','boarding','active','exiting','complete'].includes(rr.state)&&['estimate','length','satisfaction','progress','started','driveDistance','collisionCount'].every(k=>Number.isFinite(rr[k]))){
+  ride={...rr,pickup:PICKUPS[rr.pickup],dest:JOB_DESTINATIONS[rr.dest]};ride.progress=clamp(ride.progress,0,1);ride.satisfaction=clamp(ride.satisfaction,20,100);if(ride.state==='boarding')ride.boardFrom={x:ride.pickup.curbX,z:ride.pickup.curbZ};if(ride.state==='active'&&!Number.isFinite(ride.deadline))ride.deadline=ride.length/4.2+24;if(ride.state==='complete'&&(!Number.isFinite(ride.rating)||!Number.isFinite(ride.completedAt)||!Number.isFinite(ride.earned)))newRide(true);
+ }
+ rideCounter=Math.max(0,Number.isFinite(r.rideCounter)?r.rideCounter:0);serviceTarget=SERVICES[r.service]||null;
+ }
+ if(r.settings){const a=r.settings;if(['Low','Medium','High','Ultra'].includes(a.graphics))$('#graphicsQuality').value=a.graphics;if(['cycle','morning','afternoon','evening','night'].includes(a.lighting)){lightingMode=a.lighting;$('#lightingTime').value=a.lighting}if(Object.hasOwn(presets,a.view))choosePreset(a.view);if(['on','off','auto'].includes(a.headlights))$('#headlightToggle').value=a.headlights}
+ lastHudUpdate=-Infinity;
+}
+function refreshProfile(){ $('#profileTitle').textContent=profile?'Driver profile':'Create your driver ID';$('#profileIntro').textContent=profile?'Your progress is saved automatically on this device.':'Create a local ID to keep your money, XP, rickshaw, position and unfinished ride. Existing career progress is retained.';$('#profileId').textContent=profile?.id||'New driver ID';$('#playerName').value=profile?.name||'';$('#profileSave').textContent=profile?'Save & continue':'Create local ID';$('#backupExport').disabled=!profile;$('#profileClose').hidden=!profile;profileStatus.textContent=profile?.savedAt?'Last saved '+new Date(profile.savedAt).toLocaleString():''}
+function openProfile(){if(cinemaJob)return;profilePaused=true;clearInputs();if(mode==='auto')pause();else live.speed=0;updateSound();refreshProfile();$('#profileModal').hidden=false;updateInstallUI()}
+function closeProfile(){if(!profile)return;profilePaused=false;$('#profileModal').hidden=true;clearInputs()}
+$('#profileOpen').onclick=openProfile;$('#profileClose').onclick=()=>{persistProfile();closeProfile()};
+$('#profileSave').onclick=()=>{const name=$('#playerName').value.trim()||'Driver';if(!profile)profile={version:2,id:createLocalId(),name};else profile.name=name;if(!persistProfile())return;try{navigator.storage?.persist?.().catch(()=>{})}catch{}saveCareer();closeProfile();notify('Local game saved · '+profile.id)};
+$('#backupExport').onclick=()=>{if(!profile||!persistProfile())return;const data=JSON.stringify(profile,null,2),name=profile.id+'-save.json';if(nativeApp&&window.RickshawNative.exportSave){window.RickshawNative.exportSave(name,data);return}const url=URL.createObjectURL(new Blob([data],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
+$('#backupImport').onclick=()=>$('#backupFile').click();
+$('#backupFile').onchange=async e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;try{if(file.size>1000000)throw Error('Backup too large');const r=JSON.parse(await file.text());if(r.version!==2||!/^AUTO-[A-F0-9]{12}$/.test(r.id)||typeof r.name!=='string'||!r.career||!r.drive)throw Error('Invalid Rickshaw save');if(profile&&!confirm('Replace this device’s current driver profile with '+r.id+'?'))return;profile={...r,name:r.name.slice(0,40)};restoreProfile(profile);syncQuality();resize();persistProfile();saveCareer();refreshProfile();profileStatus.textContent='Backup imported. Continue to resume your game.'}catch(e){profileStatus.textContent='Import failed: '+e.message}};
+window.saveLocalProgress=()=>{saveCareer();return !!profile};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveCareer()});
+let deferredInstall=null,offlineReady=false;
+function updateInstallUI(){const installed=nativeApp||navigator.standalone||matchMedia('(display-mode: standalone)').matches;$('#installGame').textContent=installed?'Installed':deferredInstall?'Install game':'Install instructions';$('#installGame').disabled=installed;$('#installHelp').textContent=(nativeApp?'Android app · game included for offline play.':offlineReady?'Offline files cached.':'Offline cache preparing; first load needs internet.')+' Local saves stay on this device. Export a backup before clearing app data or moving to another device.'}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;updateInstallUI()});window.addEventListener('appinstalled',()=>{deferredInstall=null;updateInstallUI()});
+$('#installGame').onclick=async()=>{if(deferredInstall){await deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;updateInstallUI()}else profileStatus.textContent=/iPhone|iPad|iPod/.test(navigator.userAgent)?'Safari: Share → Add to Home Screen.':'Chrome / Edge: menu → Install app or Add to Home screen.'};
+if(!nativeApp&&'serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{offlineReady=true;updateInstallUI()}).catch(()=>{if(!$('#profileModal').hidden)profileStatus.textContent='Offline installation unavailable in this browser.'})}
 const param=new URLSearchParams(location.search);
-const queryView={preset:param.get('view')||'chase'};for(const k of ['angle','elevation','distance','lookYaw','lookPitch','fov'])if(param.has(k)&&Number.isFinite(Number(param.get(k))))queryView[k]=Number(param.get(k));
+if(profile)restoreProfile(profile);
+const queryView={preset:param.get('view')||profile?.settings?.view||'chase'};for(const k of ['angle','elevation','distance','lookYaw','lookPitch','fov'])if(param.has(k)&&Number.isFinite(Number(param.get(k))))queryView[k]=Number(param.get(k));
 if(param.has('orbit'))queryView.orbit=param.get('orbit')==='1';applyViewOptions(queryView);
  if(['Low','Medium','High','Ultra'].includes(param.get('graphics')))$('#graphicsQuality').value=param.get('graphics');
  if(['cycle','morning','afternoon','evening','night'].includes(param.get('light'))){lightingMode=param.get('light');$('#lightingTime').value=lightingMode;}
@@ -1558,14 +1643,14 @@ if(param.has('orbit'))queryView.orbit=param.get('orbit')==='1';applyViewOptions(
 if(param.has('frame')){const result=window.renderFrame(Number(param.get('frame')),Number(param.get('fps')||60),{preview:param.get('quality')==='preview'});if(result?.then)result.catch(e=>console.error(e))}
 else if(param.has('t')){const result=window.renderAtTime(Number(param.get('t')),{cinematic:param.get('quality')==='cinematic',fps:Number(param.get('fps')||60)});if(result?.then)result.catch(e=>console.error(e))}
 else if(param.get('mode')==='auto')selectMode('auto',{autoplay:true});else selectMode('drive');
-$('#loading').remove();
+$('#loading').remove();if(mode==='drive'&&!profile)openProfile();
 let lastDraw=-Infinity,prev=performance.now(),acc=0,wasMoving=false;const DT=1/120;
 function tick(now){
  requestAnimationFrame(tick);if(!$('#notification').hidden&&performance.now()>noticeUntil)$('#notification').hidden=true;const delta=document.hidden?0:Math.max(0,Math.min(.5,(now-prev)/1000));prev=now;
  if(cinemaJob){acc=0;return;}
  const draw=now-lastDraw>=(renderer.isSoftware?85:0);
  if(mode==='drive'){
-  if(!garagePaused){acc+=delta;while(acc>=DT){stepDrive(DT);acc-=DT}}else acc=0;
+  if(!garagePaused&&!profilePaused){acc+=delta;while(acc>=DT){stepDrive(DT);acc-=DT}}else acc=0;
   const moving=Math.abs(live.speed)>.001||Math.abs(live.steering)>.001||active('gas')||active('brake')||active('left')||active('right')||cameraRig.auto||liveSprayEvents.length>0||traffic.length>0;
   if(draw&&(moving||wasMoving||cameraDirty)){lastDraw=now;drawDrive();wasMoving=moving}
  }
