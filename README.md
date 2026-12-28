@@ -1,6 +1,6 @@
 # Seafront Rickshaw — Bombay 1986
 
-Original low-poly Three.js coastal driving game. Stage 5 is a fictional, Mumbai-inspired 1980s neighbourhood, not a geographic recreation.
+Original low-poly Three.js coastal driving game. Stage 6 is a fictional, Mumbai-inspired 1980s neighbourhood, not a geographic recreation.
 
 ## Explore the city
 - 161.6 × 238 m playable street network: six longitudinal streets, seven cross streets, 30 city blocks, including 4.8 m narrow gallis.
@@ -12,8 +12,15 @@ Original low-poly Three.js coastal driving game. Stage 5 is a fictional, Mumbai-
 ## Wet road
 - A reflected camera renders the actual scene to an offscreen texture. An oblique near clip plane excludes geometry below the road, and the road is hidden during the mirror pass.
 - Road Fresnel is Schlick: F = 0.02 + 0.98(1 − cos θ)^5, where θ is measured from the road normal. Thus normal-incidence reflectance is 2%, approaching 100% at grazing angles.
-- 171 seeded irregular puddles use sharp reflected samples; wet asphalt uses a nine-tap blur. Physical base materials remain lit by the sky; the mirror pass supplies wet-road specular reflection rather than doubling the environment specular.
+- 180 seeded irregular puddles use sharp reflected samples; wet asphalt uses a nine-tap blur. Physical base materials remain lit by the sky; the mirror pass supplies wet-road specular reflection rather than doubling the environment specular.
 - Canvas2D fallback projects actual reflected mesh triangles, blurs asphalt, leaves puddles sharp, and applies a row-wise Fresnel approximation. It is not full per-pixel PBR and may have sorting artifacts. WebGL reflection shader is statically checked but not runtime validated in the available browser.
+
+## Wheel-driven puddle spray
+- All three tyre contact patches independently intersect the actual puddle polygons. Spray starts only when a moving wheel overlaps a puddle. Large cross-lane puddles near the start make the effect easy to encounter in Drive or Auto.
+- Linear drag model: dv/dt = g − kv, with gravity 9.81 m/s² downwards, k = 2.6 s⁻¹ for small drops and k = 0.4 s⁻¹ for large drops. Positions and velocities are evaluated analytically; drops disappear at the ground.
+- Drops stretch along their instantaneous velocity by diameter + speed × 0.017 seconds. WebGL uses two dynamic instanced ellipsoid meshes and Canvas2D projects the same trajectories as depth-sorted streaks, including road reflections.
+- Auto emits at a fixed 40 Hz lattice and uses stable per-wheel, per-tick seeds; no previous frames are necessary. Drive uses the 120 Hz fixed simulation and the same emission lattice.
+- Try `?t=0.85&view=side` for a paused splash. `window.sprayAtTime(t)` returns deterministic droplet positions/velocities; `window.sprayInfo()` reports counts and physical constants.
 
 ## Eight vehicle-follow cameras
 Choose 360° orbit, rear chase, driver (first person), passenger, front, side, overhead, bumper. V cycles the views. Drag/swipe or look around; scroll/pinch zooms. The 360° toggle follows and revolves at 18° per second. The cockpit shows a dashboard, speedometer and handlebars.

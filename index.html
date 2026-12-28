@@ -155,6 +155,18 @@ function softwareRenderer(canvas){
     groups[layer].push({p:points,d:depth-(m.userData.facadeDetail?.72:0),style:fillColor(m,shade,depth),alpha:m.transparent?m.opacity:1,wet:m.userData.wet?hex===0x394348?1:2:0});
    }
   });
+  // Render the very same analytic droplets as projected streaks in the software backend.
+  function sprayQuad(p,mirror=false){
+   const v=Math.hypot(p.vx,p.vy,p.vz)||1,half=p.length*.5,sign=mirror?-1:1;
+   const a=new THREE.Vector3(p.x-p.vx/v*half,sign*(p.y-p.vy/v*half),p.z-p.vz/v*half).applyMatrix4(view),b=new THREE.Vector3(p.x+p.vx/v*half,sign*(p.y+p.vy/v*half),p.z+p.vz/v*half).applyMatrix4(view);
+   if(a.z>=-near||b.z>=-near)return null;
+   const x0=cx-a.x*fx/a.z,y0=cy+a.y*fy/a.z,x1=cx-b.x*fx/b.z,y1=cy+b.y*fy/b.z,dx=x1-x0,dy=y1-y0,len=Math.hypot(dx,dy)||.00001,depth=-(a.z+b.z)/2;
+   const hw=Math.max(p.big?.82:.50,p.radius*fy/depth),px=-dy/len*hw,py=dx/len*hw;
+   if(Math.max(x0,x1)<-8||Math.min(x0,x1)>W+8||Math.max(y0,y1)<-8||Math.min(y0,y1)>H+8)return null;
+   const points=len<.8?[x0-hw,y0-hw,x0+hw,y0-hw,x0+hw,y0+hw,x0-hw,y0+hw]:[x0+px,y0+py,x1+px,y1+py,x1-px,y1-py,x0-px,y0-py];
+   return {p:points,d:depth,style:p.big?'rgb(222,244,249)':'rgb(202,231,240)',alpha:p.big?.88:.68,wet:0}
+  }
+  for(const p of sprayParticles){const face=sprayQuad(p);if(face)groups[2].push(face);const reflected=sprayQuad(p,true);if(reflected)reflections.push(reflected)}
   const horizonDir=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);horizonDir.y=0;horizonDir.normalize().transformDirection(view);const horizonY=Math.max(H*.1,Math.min(H*.8,cy+horizonDir.y*fy/horizonDir.z));
   const gradient=ctx.createLinearGradient(0,0,0,H);gradient.addColorStop(0,'#659fc9');gradient.addColorStop(Math.min(.92,horizonY/H),'#e4e2d1');gradient.addColorStop(1,'#a7bfc1');ctx.fillStyle=gradient;ctx.fillRect(0,0,W,H);
   const sd=sunDirection.clone().transformDirection(view);if(sd.z<-.05){const sx=cx-sd.x*fx/sd.z,sy=cy+sd.y*fy/sd.z,glowSize=H*.27;
@@ -164,7 +176,7 @@ function softwareRenderer(canvas){
    // A broad blur is used on asphalt, and unblurred reflections in irregular puddle polygons.
    reflectCtx.clearRect(0,0,W,H);reflectCtx.globalAlpha=1;reflectCtx.globalCompositeOperation='source-over';
    const rg=reflectCtx.createLinearGradient(0,0,0,H);rg.addColorStop(0,'#d0d4c3');rg.addColorStop(1,'#709db5');reflectCtx.fillStyle=rg;reflectCtx.fillRect(0,0,W,H);
-   reflections.sort((a,b)=>b.d-a.d);for(const f of reflections){reflectCtx.fillStyle=f.style;reflectCtx.beginPath();reflectCtx.moveTo(f.p[0],f.p[1]);reflectCtx.lineTo(f.p[2],f.p[3]);reflectCtx.lineTo(f.p[4],f.p[5]);reflectCtx.closePath();reflectCtx.fill()}
+   reflections.sort((a,b)=>b.d-a.d);for(const f of reflections){reflectCtx.fillStyle=f.style;reflectCtx.beginPath();reflectCtx.moveTo(f.p[0],f.p[1]);for(let j=2;j<f.p.length;j+=2)reflectCtx.lineTo(f.p[j],f.p[j+1]);reflectCtx.closePath();reflectCtx.fill()}
    const mask=reflectCtx.createLinearGradient(0,0,0,H);
    for(let n=0;n<=16;n++){const u=n/16,ray=new THREE.Vector3(0,(cy-u*H)/fy,-1).normalize().applyQuaternion(camera.quaternion),c=Math.max(0,-ray.y),f=.02+.98*Math.pow(1-c,5);mask.addColorStop(u,'rgba(0,0,0,'+f.toFixed(4)+')')}
    
@@ -488,6 +500,8 @@ function addPuddle(x,z,rx,rz,rng,rotate=0){
 const cityRandom=random(1986);
 for(let i=0;i<xs.length;i++)for(let z=cityMinZ+5;z<cityMaxZ-5;z+=8+cityRandom()*10){const w=xw[i],s=cityRandom()<.5?-1:1;addPuddle(xs[i]+s*w*.27,z,.4+cityRandom()*w*.15,1+cityRandom()*3,cityRandom)}
 for(let i=0;i<zs.length;i++)for(let x=6;x<cityMaxX-4;x+=13+cityRandom()*10)addPuddle(x,zs[i]+(cityRandom()<.5?-1:1)*zw[i]*.23,.5+cityRandom()*zw[i]*.12,1+cityRandom()*2,cityRandom,Math.PI*.5);
+// A handful of rain-filled depressions span the wheel tracks on the coast and in the gallis.
+for(const [x,z,rx,rz,a] of [[0,-42,1.34,2.45,.12],[0,-12,1.35,2.55,-.15],[0,7,1.13,1.75,.16],[23,18,1.22,2.15,Math.PI/2],[32,51,1.33,2.18,.04],[54,59,1.24,2.4,.13],[61,44,1.17,2.16,Math.PI/2],[78,91,1.33,2.0,.07],[112,127,1.23,2.36,.12]])addPuddle(x,z,rx,rz,cityRandom,a);
 const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(puddlePositions,3));pg.computeVertexNormals();const puddleMesh=shape(baseGround,pg,puddleMat,0,0,0,false);reflectionObjects.push(puddleMesh);
 // Static city batches have local coordinates and small bounding boxes for efficient culling.
 function cityBatch(g,x,z){
@@ -671,6 +685,91 @@ function updateMap(x,z,heading){
  m.fillStyle='#f9ce55';m.beginPath();const px=X(x),py=Z(z);m.moveTo(px+Math.sin(heading)*8,py-Math.cos(heading)*8);m.lineTo(px+Math.sin(heading+2.5)*5,py-Math.cos(heading+2.5)*5);m.lineTo(px+Math.sin(heading-2.5)*5,py-Math.cos(heading-2.5)*5);m.closePath();m.fill();
  $('#district').textContent=areaName(x,z);
 }
+// Puddle spray physics: gravity in m/s², linear air-drag coefficients in s⁻¹.
+// The fixed emission lattice and analytic trajectories make Auto rendering independent of frame history.
+const SPRAY_GRAVITY=9.81,SPRAY_DRAG_TINY=2.6,SPRAY_DRAG_BIG=.4,SPRAY_HZ=40,SPRAY_MAX_AGE=1.65,SPRAY_CAPACITY=1000,SPRAY_STREAK_EXPOSURE=.017;
+const wheelContacts=[{x:0,z:.96,side:0},{x:-.555,z:-.78,side:-1},{x:.555,z:-.78,side:1}];
+const puddleCells=new Map(),PUDDLE_CELL=8;
+for(const poly of puddlePolys){
+ const minX=Math.min(...poly.map(p=>p[0]))-.09,maxX=Math.max(...poly.map(p=>p[0]))+.09,minZ=Math.min(...poly.map(p=>p[1]))-.09,maxZ=Math.max(...poly.map(p=>p[1]))+.09;
+ for(let x=Math.floor(minX/PUDDLE_CELL);x<=Math.floor(maxX/PUDDLE_CELL);x++)for(let z=Math.floor(minZ/PUDDLE_CELL);z<=Math.floor(maxZ/PUDDLE_CELL);z++){
+  const key=x+','+z;if(!puddleCells.has(key))puddleCells.set(key,[]);puddleCells.get(key).push(poly)
+ }
+}
+function wheelInPuddle(x,z){
+ const polys=puddleCells.get(Math.floor(x/PUDDLE_CELL)+','+Math.floor(z/PUDDLE_CELL))||[];
+ for(const poly of polys){
+  let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+   const a=poly[j],b=poly[i];
+   if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])inside=!inside;
+   // Contact-patch edge intersection (tyre half-width ~65 mm).
+   const dx=b[0]-a[0],dz=b[1]-a[1],u=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));
+   if((x-a[0]-u*dx)**2+(z-a[1]-u*dz)**2<=.075**2)return true;
+  }
+  if(inside)return true;
+ }
+ return false;
+}
+function wetWheels(state){
+ const sn=Math.sin(state.heading),cs=Math.cos(state.heading);
+ return wheelContacts.map(w=>({x:state.x+w.x*cs+w.z*sn,z:state.z-w.x*sn+w.z*cs,side:w.side})).map(w=>({...w,wet:wheelInPuddle(w.x,w.z)}));
+}
+function makeSprayEvents(state,tick,out){
+ const signed=state.speed,velocity=Math.abs(signed);if(velocity<.65)return;
+ const forwardSign=Math.sign(signed),sn=Math.sin(state.heading),cs=Math.cos(state.heading);
+ const contacts=wetWheels(state);
+ for(let w=0;w<contacts.length;w++){
+  const contact=contacts[w];if(!contact.wet)continue;
+  // Each event uses a seed derived solely from simulation tick, wheel and drop index.
+  const count=Math.min(8,2+Math.floor(velocity*.32)),bigCount=velocity>12?2:1;
+  for(let j=0;j<count;j++){
+   const rng=random((Math.imul(tick+1,73939133)^Math.imul(w+11,83492791)^Math.imul(j+19,19349663))>>>0);
+   const big=j<bigCount,side=contact.side||(rng()<.5?-1:1),direction=side*(rng()<.12?-1:1);
+   const drag=big?SPRAY_DRAG_BIG:SPRAY_DRAG_TINY;
+   const lateral=direction*(.6+velocity*(big?.19:.23)+rng()*1.7);
+   const along=forwardSign*(velocity*(.30-rng()*.62)-.25-rng()*.8);
+   const vy=.8+velocity*(big?.29:.23)+rng()*(big?1.25:1.8);
+   // A zero-time particle starts just outside the contact patch, slightly above the road.
+   const x0=contact.x+cs*side*(.045+rng()*.09)+sn*forwardSign*(-.045-rng()*.07),z0=contact.z-sn*side*(.045+rng()*.09)+cs*forwardSign*(-.045-rng()*.07);
+   out.push({tick,wheel:w,born:tick/SPRAY_HZ,big,drag,radius:big?.011+rng()*.012:.004+rng()*.007,x0,y0:.025+rng()*.025,z0,vx0:sn*along+cs*lateral,vy0:vy,vz0:cs*along-sn*lateral});
+  }
+ }
+}
+function evaluateDrop(e,time){
+ const age=time-e.born;if(age<0||age>SPRAY_MAX_AGE)return null;
+ const k=e.drag,decay=Math.exp(-k*age),a=-Math.expm1(-k*age)/k;
+ const y=e.y0+e.vy0*a-SPRAY_GRAVITY/k*(age-a);if(y<.006)return null;
+ const vx=e.vx0*decay,vy=e.vy0*decay-SPRAY_GRAVITY/k*(1-decay),vz=e.vz0*decay,v=Math.hypot(vx,vy,vz);
+ return {wheel:e.wheel,big:e.big,drag:k,age,x:e.x0+e.vx0*a,y,z:e.z0+e.vz0*a,vx,vy,vz,radius:e.radius,length:e.radius*2+v*SPRAY_STREAK_EXPOSURE};
+}
+function autoSprayEvents(time){
+ const events=[],last=Math.floor(time*SPRAY_HZ+1e-9),first=Math.max(0,Math.ceil((time-SPRAY_MAX_AGE)*SPRAY_HZ-1e-9));
+ for(let tick=first;tick<=last;tick++){const p=routeAt(tick/SPRAY_HZ*speed);makeSprayEvents({...p,speed},tick,events)}
+ return events;
+}
+function evaluateSpray(events,time){const out=[];for(const e of events){const p=evaluateDrop(e,time);if(p)out.push(p)}return out}
+const liveSprayEvents=[];let sprayParticles=[],lastWetWheels=[false,false,false],sprayMeshTiny=null,sprayMeshBig=null;
+if(!renderer.isSoftware){
+ const geo=new THREE.SphereGeometry(1,8,5);
+ const tinyMaterial=new THREE.MeshPhysicalMaterial({color:0xc5e5f1,roughness:.16,metalness:0,clearcoat:1,clearcoatRoughness:.12,transparent:true,opacity:.77,depthWrite:false});
+ const bigMaterial=new THREE.MeshPhysicalMaterial({color:0xd3edf4,roughness:.09,metalness:0,clearcoat:1,clearcoatRoughness:.07,transparent:true,opacity:.86,depthWrite:false});
+ sprayMeshTiny=new THREE.InstancedMesh(geo,tinyMaterial,SPRAY_CAPACITY);sprayMeshBig=new THREE.InstancedMesh(geo,bigMaterial,SPRAY_CAPACITY);
+ for(const m of [sprayMeshTiny,sprayMeshBig]){m.count=0;m.frustumCulled=false;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.renderOrder=4;m.castShadow=false;scene.add(m)}
+}
+const sprayDummy=new THREE.Object3D(),sprayUp=new THREE.Vector3(0,1,0),sprayVelocity=new THREE.Vector3();
+function updateSpray(state){
+ const time=state.time,events=mode==='drive'?liveSprayEvents:autoSprayEvents(time);
+ sprayParticles=evaluateSpray(events,time);lastWetWheels=wetWheels(state).map(w=>w.wet);
+ if(renderer.isSoftware)return;
+ let tiny=0,big=0;
+ for(const p of sprayParticles){
+  const mesh=p.big?sprayMeshBig:sprayMeshTiny,n=p.big?big:tiny;if(n>=SPRAY_CAPACITY)continue;
+  sprayVelocity.set(p.vx,p.vy,p.vz);if(sprayVelocity.lengthSq()>.00001)sprayDummy.quaternion.setFromUnitVectors(sprayUp,sprayVelocity.normalize());else sprayDummy.quaternion.identity();
+  sprayDummy.position.set(p.x,p.y,p.z);sprayDummy.scale.set(p.radius,p.length/2,p.radius);sprayDummy.updateMatrix();mesh.setMatrixAt(n,sprayDummy.matrix);if(p.big)big++;else tiny++;
+ }
+ sprayMeshTiny.count=tiny;sprayMeshBig.count=big;sprayMeshTiny.instanceMatrix.needsUpdate=true;sprayMeshBig.instanceMatrix.needsUpdate=true;
+}
+
 const FPS=60,MAX_FRAME=7200,MAX_TIME=MAX_FRAME/FPS;
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v)),positiveMod=(n,m)=>((n%m)+m)%m;
 let mode='drive',playing=false,latchTime=0,latchClock=performance.now(),currentTime=0;
@@ -705,8 +804,8 @@ function freeOrbit(){if(!insideView()&&cameraRig.preset!=='orbit'){cameraRig.pre
 const effectiveYaw=time=>cameraRig.yaw+(cameraRig.auto?ORBIT_RATE*time:0);
 const getModeTime=()=>mode==='drive'?live.time:currentTime;
 let cameraDirty=true;
-const live={x:START_X,z:START_Z,distance:0,wheelDistance:0,speed:0,heading:0,steering:0,time:0,atEdge:false};
-const resetLive=()=>Object.assign(live,{x:START_X,z:START_Z,distance:0,wheelDistance:0,speed:0,heading:0,steering:0,time:0,atEdge:false});
+const live={x:START_X,z:START_Z,distance:0,wheelDistance:0,speed:0,heading:0,steering:0,time:0,sprayTick:-1,atEdge:false};
+const resetLive=()=>{liveSprayEvents.length=0;Object.assign(live,{x:START_X,z:START_Z,distance:0,wheelDistance:0,speed:0,heading:0,steering:0,time:0,sprayTick:-1,atEdge:false})};
 const keys=new Set(),pointers=new Map(),aliases={gas:['KeyW','ArrowUp'],brake:['KeyS','ArrowDown','Space'],left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight']};
 function active(action){return aliases[action].some(k=>keys.has(k))||[...pointers.values()].includes(action)}
 function clearInputs(){keys.clear();pointers.clear();for(const b of document.querySelectorAll('[data-drive]'))b.classList.remove('active')}
@@ -740,6 +839,7 @@ function drawState({x,z,distance,speed:velocity,heading=0,steering=0,time}){
  sun.target.position.set(x,0,z);sun.position.copy(sunDirection).multiplyScalar(42).add(sun.target.position);
  aoUniforms.vehicleXZ.value.set(x,z);aoUniforms.vehicleSinCos.value.set(Math.sin(heading),Math.cos(heading));
  $('#cameraAngle').textContent=(inside?Math.round(deg(cameraRig.lookYaw)):Math.round(positiveMod(deg(angle),360))%360)+'°';cameraDirty=false;
+ updateSpray({x,z,speed:velocity,heading,time});
  renderWetReflection();
  if(mirrorTarget){const shadowUpdate=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;try{renderer.render(scene,camera)}finally{renderer.shadowMap.autoUpdate=shadowUpdate}}else renderer.render(scene,camera);
  updateMap(x,z,heading);
@@ -752,7 +852,7 @@ function renderAtTime(seconds){
  drawState({...pos,distance,speed,steering:clamp(turn*4,-.40,.40),time:seconds});currentTime=seconds;
  const m=Math.floor(seconds/60),s=(seconds%60).toFixed(3).padStart(6,'0');$('#time').textContent=String(m).padStart(2,'0')+':'+s;
  const f=Math.round(seconds*FPS);$('#timeline').value=Math.min(f,MAX_FRAME);$('#frame').textContent='FRAME '+f+' · 60 FPS';
- return {time:seconds,distanceMetres:distance,wheelAngleRadians:distance/wheelR,speedMetresPerSecond:speed,x:pos.x,z:pos.z,headingRadians:pos.heading,district:areaName(pos.x,pos.z)};
+ return {time:seconds,distanceMetres:distance,wheelAngleRadians:distance/wheelR,speedMetresPerSecond:speed,x:pos.x,z:pos.z,headingRadians:pos.heading,district:areaName(pos.x,pos.z),sprayDrops:sprayParticles.length,wetWheels:[...lastWetWheels]};
 }
 // Input simulation uses a 120 Hz fixed timestep. Frame rendering stays a pure function of absolute time in Auto mode.
 function stepDrive(dt){
@@ -768,8 +868,12 @@ function stepDrive(dt){
  if(!live.atEdge){live.x=newX;live.z=newZ;live.heading=heading;live.distance+=Math.abs(step);live.wheelDistance=(live.wheelDistance??0)+step;}
  else {live.speed=Math.sign(live.speed)*Math.max(0,Math.abs(live.speed)-15*dt);if(vehicleFits(live.x,live.z,heading))live.heading=heading;}
  live.time+=dt;
+ const tick=Math.floor(live.time*SPRAY_HZ+1e-7);
+ if(tick>live.sprayTick){live.sprayTick=tick;if(!live.atEdge)makeSprayEvents(live,tick,liveSprayEvents)}
+ // Events are retained long enough to finish their ballistic motion, even after braking.
+ while(liveSprayEvents.length&&live.time-liveSprayEvents[0].born>SPRAY_MAX_AGE)liveSprayEvents.shift();
 }
-function drawDrive(){drawState(live);$('#roadState').textContent=live.atEdge?'CURB · STEER':live.speed<-.2?'REVERSING':live.speed>.2?'DRIVING':'READY';}
+function drawDrive(){drawState(live);$('#roadState').textContent=live.atEdge?'CURB · STEER':lastWetWheels.some(Boolean)&&Math.abs(live.speed)>.65?'PUDDLE SPLASH':live.speed<-.2?'REVERSING':live.speed>.2?'DRIVING':'READY';}
 function pause(){playing=false;$('#play').textContent='▶';$('#play').setAttribute('aria-label','Play');if(mode==='auto'){$('#status').textContent='PAUSED';$('#statusDot').style.background='#ffce50'}}
 function seek(frame){pause();latchTime=clamp(frame,0,MAX_FRAME)/FPS;renderAtTime(latchTime)}
 function toggle(){if(playing){latchTime=currentTime;pause()}else{latchTime=currentTime>=MAX_TIME?0:currentTime;latchClock=performance.now();playing=true;$('#play').textContent='Ⅱ';$('#play').setAttribute('aria-label','Pause');$('#status').textContent='AUTO DRIVE';$('#statusDot').style.background='#bdf5ac'}}
@@ -839,8 +943,10 @@ window.renderAtTime=(t,view)=>{if(!Number.isFinite(t)||t<0)throw new RangeError(
 window.renderFrame=(frame,fps=60,view)=>{if(!Number.isInteger(frame)||frame<0||!(fps>0))throw new RangeError('invalid frame or FPS');return window.renderAtTime(frame/fps,view)};
 window.cameraView=()=>({preset:cameraRig.preset,lookYaw:deg(cameraRig.lookYaw),lookPitch:deg(cameraRig.lookPitch),fov:camera.fov,angle:positiveMod(deg(effectiveYaw(getModeTime())),360),elevation:deg(cameraRig.pitch),distance:cameraRig.radius,orbit:cameraRig.auto});
 
+window.sprayAtTime=t=>{if(!Number.isFinite(t)||t<0)throw new RangeError('invalid spray time');return evaluateSpray(autoSprayEvents(t),t)};
+window.sprayInfo=()=>({gravity:SPRAY_GRAVITY,tinyDrag:SPRAY_DRAG_TINY,bigDrag:SPRAY_DRAG_BIG,emissionHz:SPRAY_HZ,count:sprayParticles.length,tiny:sprayParticles.filter(p=>!p.big).length,big:sprayParticles.filter(p=>p.big).length,wetWheels:[...lastWetWheels]});
 window.cityInfo=()=>({roads:roads.map(r=>({...r})),routeLength:cityRoute.length,routeAt,vehicleFits,position:{x:live.x,z:live.z,heading:live.heading,speed:live.speed}});
-window.sceneInfo=Object.freeze({wheelRadiusMetres:wheelR,speedMetresPerSecond:speed,vehicleLengthMetres:2.65,vehicleWidthMetres:1.30,vehicleHeightMetres:1.78,roadWidthMetres:roadWidth,skyEnvironmentBaked:!!skyEnvironmentTarget,sunDiameterDegrees:SUN_DIAMETER_DEG,shadowSamples:SUN_SAMPLES,citySizeMetres:[cityMaxX-cityMinX,cityMaxZ-cityMinZ],cityBlocks:(xs.length-1)*(zs.length-1),routeLengthMetres:cityRoute.length,roadFresnelF0:.02,puddles:puddlePolys.length,paintMaterial:'MeshPhysicalMaterial',paintRoughnessRange:[.2,.7],paintClearcoat:1,cameraPresets:Object.keys(presets),renderBackend:renderer.isSoftware?'canvas2d':'webgl2'});
+window.sceneInfo=Object.freeze({wheelRadiusMetres:wheelR,speedMetresPerSecond:speed,vehicleLengthMetres:2.65,vehicleWidthMetres:1.30,vehicleHeightMetres:1.78,roadWidthMetres:roadWidth,skyEnvironmentBaked:!!skyEnvironmentTarget,sunDiameterDegrees:SUN_DIAMETER_DEG,shadowSamples:SUN_SAMPLES,citySizeMetres:[cityMaxX-cityMinX,cityMaxZ-cityMinZ],cityBlocks:(xs.length-1)*(zs.length-1),routeLengthMetres:cityRoute.length,roadFresnelF0:.02,puddles:puddlePolys.length,sprayGravity:SPRAY_GRAVITY,sprayDragTiny:SPRAY_DRAG_TINY,sprayDragBig:SPRAY_DRAG_BIG,sprayEmissionHz:SPRAY_HZ,paintMaterial:'MeshPhysicalMaterial',paintRoughnessRange:[.2,.7],paintClearcoat:1,cameraPresets:Object.keys(presets),renderBackend:renderer.isSoftware?'canvas2d':'webgl2'});
 const param=new URLSearchParams(location.search);
 const queryView={preset:param.get('view')||'chase'};for(const k of ['angle','elevation','distance','lookYaw','lookPitch','fov'])if(param.has(k)&&Number.isFinite(Number(param.get(k))))queryView[k]=Number(param.get(k));
 if(param.has('orbit'))queryView.orbit=param.get('orbit')==='1';applyViewOptions(queryView);resize();
@@ -852,7 +958,7 @@ function tick(now){
  const draw=now-lastDraw>=(renderer.isSoftware?55:0);
  if(mode==='drive'){
   acc+=delta;while(acc>=DT){stepDrive(DT);acc-=DT}
-  const moving=Math.abs(live.speed)>.001||Math.abs(live.steering)>.001||active('gas')||active('brake')||active('left')||active('right')||cameraRig.auto;
+  const moving=Math.abs(live.speed)>.001||Math.abs(live.steering)>.001||active('gas')||active('brake')||active('left')||active('right')||cameraRig.auto||liveSprayEvents.length>0;
   if(draw&&(moving||wasMoving||cameraDirty)){lastDraw=now;drawDrive();wasMoving=moving}
  }
  else{acc=0;if(playing&&draw){lastDraw=now;let t=latchTime+(now-latchClock)/1000;if(t>=MAX_TIME){t=MAX_TIME;pause();latchTime=t}renderAtTime(t)}
