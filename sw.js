@@ -1,5 +1,5 @@
-const CACHE='rickshaw-driver-v150';
-const SHELL=['./index.html','./three.module.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const CACHE='rickshaw-driver-v160';
+const SHELL=['./index.html','./three.module.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./bombay-facades.jpg','./rickshaw-photo.jpg','./city-surfaces.jpg','./passenger-faces.jpg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('rickshaw-driver-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
