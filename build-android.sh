@@ -16,5 +16,5 @@ javac -source 8 -target 8 -classpath "$JAR" -d "$D/classes" MainActivity.java $(
 "$BT/zipalign" -p -f 4 "$D/unsigned.apk" "$D/aligned.apk"
 KEYSTORE="${RICKSHAW_KEYSTORE:-$D/debug.keystore}"
 if [ ! -f "$KEYSTORE" ]; then keytool -genkeypair -keystore "$KEYSTORE" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Indian Rickshaw Debug,O=AK Enterprise,C=IN" -noprompt; fi
-"$BT/apksigner" sign --ks "$KEYSTORE" --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out Indian-Rickshaw-v1.4.apk "$D/aligned.apk"
-"$BT/apksigner" verify --verbose Indian-Rickshaw-v1.4.apk
+"$BT/apksigner" sign --ks "$KEYSTORE" --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out Indian-Rickshaw-v1.5.apk "$D/aligned.apk"
+"$BT/apksigner" verify --verbose Indian-Rickshaw-v1.5.apk
