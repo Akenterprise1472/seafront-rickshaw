@@ -10,7 +10,7 @@ cp index.html three.module.js THREE-LICENSE.txt manifest.webmanifest icon-192.pn
 cp icon-192.png "$D/res/drawable/icon.png"
 "$BT/aapt2" compile --dir "$D/res" -o "$D/resources.zip"
 "$BT/aapt2" link -I "$JAR" --manifest AndroidManifest.xml --java "$D/gen" -A "$D/assets" -o "$D/unsigned.apk" "$D/resources.zip"
-javac -source 8 -target 8 -bootclasspath "$JAR" -d "$D/classes" MainActivity.java $(find "$D/gen" -name '*.java')
+javac -source 8 -target 8 -classpath "$JAR" -d "$D/classes" MainActivity.java $(find "$D/gen" -name '*.java')
 "$BT/d8" --lib "$JAR" --min-api 23 --output "$D/dex" $(find "$D/classes" -name '*.class')
 (cd "$D/dex" && zip -q ../unsigned.apk classes.dex)
 "$BT/zipalign" -p -f 4 "$D/unsigned.apk" "$D/aligned.apk"

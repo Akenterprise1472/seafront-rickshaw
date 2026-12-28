@@ -21,7 +21,7 @@ public class MainActivity extends Activity {
   getWindow().getDecorView().setSystemUiVisibility(5894);
   web=new WebView(this);setContentView(web);
   WebSettings settings=web.getSettings();settings.setJavaScriptEnabled(true);settings.setDomStorageEnabled(true);settings.setSupportZoom(false);settings.setBuiltInZoomControls(false);settings.setDisplayZoomControls(false);settings.setAllowFileAccess(false);settings.setAllowContentAccess(true);settings.setMediaPlaybackRequiresUserGesture(true);
-  tts=new TextToSpeech(this,status->{if(status==TextToSpeech.SUCCESS){int lang=tts.setLanguage(new Locale("hi","IN"));ready=lang>=TextToSpeech.LANG_AVAILABLE;}});
+  tts=new TextToSpeech(this,new TextToSpeech.OnInitListener(){@Override public void onInit(int status){if(status==TextToSpeech.SUCCESS&&tts!=null){int lang=tts.setLanguage(new Locale("hi","IN"));if(lang<TextToSpeech.LANG_AVAILABLE)lang=tts.setLanguage(new Locale("en","IN"));ready=lang>=TextToSpeech.LANG_AVAILABLE;}}});
   web.addJavascriptInterface(new Bridge(),"RickshawNative");
   web.setWebViewClient(new WebViewClient(){
    @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest request){
@@ -39,8 +39,8 @@ public class MainActivity extends Activity {
   web.loadUrl("https://appassets.androidplatform.net/assets/index.html?native=1");
  }
  public class Bridge{
-  @JavascriptInterface public void speak(String words,String role){runOnUiThread(()->{if(ready&&words.length()<300){tts.setPitch("Driver".equals(role)?0.85f:1.08f);tts.setSpeechRate(.94f);tts.speak(words,TextToSpeech.QUEUE_ADD,null,Long.toString(System.nanoTime()));}});}
-  @JavascriptInterface public void exportSave(String name,String data){if(data.length()>1000000)return;runOnUiThread(()->{pendingData=data;Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.setType("application/json");i.addCategory(Intent.CATEGORY_OPENABLE);i.putExtra(Intent.EXTRA_TITLE,name);startActivityForResult(i,102);});}
+  @JavascriptInterface public void speak(String words,String role){runOnUiThread(new Runnable(){@Override public void run(){if(ready&&words.length()<300){tts.setPitch("Driver".equals(role)?0.85f:1.08f);tts.setSpeechRate(.94f);tts.speak(words,TextToSpeech.QUEUE_ADD,null,Long.toString(System.nanoTime()));}}});}
+  @JavascriptInterface public void exportSave(String name,String data){if(data.length()>1000000)return;runOnUiThread(new Runnable(){@Override public void run(){pendingData=data;Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.setType("application/json");i.addCategory(Intent.CATEGORY_OPENABLE);i.putExtra(Intent.EXTRA_TITLE,name);startActivityForResult(i,102);}});}
  }
  @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==101&&picker!=null){picker.onReceiveValue(result==RESULT_OK&&data!=null?new Uri[]{data.getData()}:null);picker=null;}if(request==102&&result==RESULT_OK&&data!=null&&pendingData!=null){try(OutputStream out=getContentResolver().openOutputStream(data.getData())){if(out!=null)out.write(pendingData.getBytes(StandardCharsets.UTF_8));}catch(IOException e){}finally{pendingData=null;}}}
  @Override protected void onPause(){if(web!=null){web.evaluateJavascript("window.saveLocalProgress?.()",null);web.onPause();}super.onPause();}
