@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#203b36">
+<title>Seafront Rickshaw</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#a7dced;font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:white}#scene{position:absolute;inset:0;display:block;width:100%;height:100%}button,input{font:inherit}button{color:inherit;cursor:pointer;background:transparent;border:0}button:focus-visible,input:focus-visible{outline:2px solid #ffe381;outline-offset:4px}
+.ui{position:fixed;inset:0;pointer-events:none;padding:max(25px,env(safe-area-inset-top)) max(26px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(26px,env(safe-area-inset-left));display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,#142f3b40 0%,transparent 25%,transparent 70%,#112b3590 100%)}.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:13px;text-shadow:0 2px 12px #1e333b66}.mark{width:43px;height:43px;border-radius:14px;background:#f6c74e;color:#173c36;display:grid;place-items:center;font-size:22px;font-weight:900;box-shadow:0 4px 20px #112d3a33}.brand strong{display:block;font-size:19px;font-weight:800;letter-spacing:-.5px}.brand span{display:block;font-size:11px;margin-top:4px;letter-spacing:2px;text-transform:uppercase;opacity:.83}.badge{border:1px solid #ffffff55;background:#1e40404d;backdrop-filter:blur(12px);border-radius:25px;padding:10px 14px;font-size:11px;font-weight:650;letter-spacing:.5px;display:flex;align-items:center;gap:8px}.dot{width:7px;height:7px;background:#bdf5ac;border-radius:50%;box-shadow:0 0 10px #bdf5ac}.bottom{display:flex;gap:12px;justify-content:space-between;align-items:flex-end}.speed{background:#153b3bd9;border:1px solid #ffffff26;border-radius:19px;padding:16px 21px 15px;min-width:146px;backdrop-filter:blur(16px);box-shadow:0 10px 35px #12323830}.speed small{font-size:10px;letter-spacing:2px;color:#cfebdb;font-weight:700}.speed strong{font-size:47px;letter-spacing:-3px;line-height:1.15;font-weight:750}.speed span{font-size:12px;opacity:.7;padding-left:6px}.speed .distance{font-size:11px;color:#d2e7dc;display:block;margin:5px 0 0;padding:0}
+.controls{pointer-events:auto;flex:1;max-width:580px;background:#153b3bdf;border:1px solid #ffffff26;border-radius:19px;padding:13px 16px;backdrop-filter:blur(16px);box-shadow:0 10px 35px #12323830}.control-top{display:flex;align-items:center;gap:8px;margin-bottom:9px}.transport{width:35px;height:35px;border-radius:9px;background:#ffffff14;display:grid;place-items:center;line-height:1;font-size:16px;flex-shrink:0}.transport:hover,.shot:hover{background:#ffffff25}.play{background:#ffce50!important;color:#1a3c36;font-weight:bold;font-size:16px}.time{margin-left:4px;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px;font-weight:600}.frame{color:#cfe5dc;font-size:11px;margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}.track{width:100%;display:block;accent-color:#ffce50;height:22px;margin:0;cursor:pointer}.shot{pointer-events:auto;border-radius:13px;height:49px;min-width:49px;background:#153b3bdd;border:1px solid #ffffff26;display:grid;place-items:center;font-size:20px}.shot svg{width:22px;height:22px}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.loading{position:absolute;inset:0;display:grid;place-items:center;background:#143b3e;color:white;z-index:5;text-align:center;padding:30px}.loading div{max-width:350px}.loading strong{font-size:24px;display:block;margin-bottom:10px}.loading p{opacity:.8;font-size:14px;line-height:1.5}
+@media(max-width:680px){.ui{padding:15px 12px max(12px,env(safe-area-inset-bottom));}.brand{gap:9px}.mark{height:36px;width:36px;border-radius:11px}.brand strong{font-size:16px}.brand span{font-size:9px;letter-spacing:1.6px}.badge{padding:8px 9px;font-size:9px}.bottom{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.speed{padding:9px 13px;min-width:0;width:max-content;border-radius:12px}.speed strong{font-size:34px;letter-spacing:-2px}.speed small{font-size:9px}.speed .distance{font-size:10px;margin-top:2px}.controls{grid-row:2;grid-column:1 / 3;max-width:none;border-radius:13px;padding:9px 12px}.shot{grid-column:2;grid-row:1;height:42px;min-width:42px}.transport{width:31px;height:31px}.control-top{gap:7px;margin-bottom:4px}}
+@media(max-height:430px) and (min-width:681px){.ui{padding:12px}.speed{padding:9px 13px}.speed strong{font-size:34px}.controls{padding:8px 12px}.transport{height:30px;width:30px}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="Animated three-dimensional rickshaw driving beside the sea"></canvas>
+<div class="ui">
+  <div class="top"><div class="brand"><div class="mark">R</div><div><strong>Seafront Rickshaw</strong><span>Coastal drive</span></div></div><div class="badge"><i class="dot" id="statusDot"></i><span id="status">PLAYING</span></div></div>
+  <div class="bottom">
+    <div class="speed"><small>CRUISING</small><div><strong id="speed">36</strong><span>km/h</span></div><span class="distance" id="distance">0.000 km</span></div>
+    <section class="controls" aria-label="Animation timeline">
+      <div class="control-top"><button class="transport" id="reset" aria-label="Restart" title="Restart (R)">↺</button><button class="transport" id="prev" aria-label="Previous frame" title="Previous frame (Left arrow)">◀</button><button class="transport play" id="play" aria-label="Pause" title="Play / pause (Space)">Ⅱ</button><button class="transport" id="next" aria-label="Next frame" title="Next frame (Right arrow)">▶</button><span class="time" id="time">00:00.000</span><span class="frame" id="frame">FRAME 0 · 60 FPS</span></div>
+      <label class="sr-only" for="timeline">Animation time</label><input class="track" id="timeline" type="range" min="0" max="7200" step="1" value="0">
+    </section>
+    <button class="shot" id="shot" aria-label="Save current frame as PNG" title="Save frame as PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6 9.5 3h5L16 6h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+  </div>
+</div>
+<div id="loading" class="loading"><div><strong>Seafront Rickshaw</strong><p id="loadMessage">Loading the coastal road…</p></div></div>
+<script type="module">
+const loadMessage=document.querySelector('#loadMessage');
+try {
+const THREE=await import('./three.module.js');
+const $=s=>document.querySelector(s), canvas=$('#scene');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xaadbea);scene.fog=new THREE.Fog(0xaadbea,65,175);
+const camera=new THREE.PerspectiveCamera(53,1,.1,240);
+const ambient=new THREE.HemisphereLight(0xfff4d8,0x8ea8a5,2.3);scene.add(ambient);
+const sun=new THREE.DirectionalLight(0xffe4ac,2.35);sun.position.set(-18,24,-12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-21;sun.shadow.camera.right=21;sun.shadow.camera.top=21;sun.shadow.camera.bottom=-21;sun.shadow.camera.near=.5;sun.shadow.camera.far=75;sun.shadow.normalBias=.025;scene.add(sun,sun.target);
+const mats=new Map();
+function mat(c,roughness=.95){const k=c+'-'+roughness;if(!mats.has(k))mats.set(k,new THREE.MeshStandardMaterial({color:c,roughness,flatShading:true}));return mats.get(k)}
+function shape(g,geo,c,x,y,z,shadow=true){const o=new THREE.Mesh(geo,typeof c==='number'?mat(c):c);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;g.add(o);return o}
+function box(g,w,h,d,c,x,y,z,shadow=true){return shape(g,new THREE.BoxGeometry(w,h,d),c,x,y,z,shadow)}
+function cyl(g,r1,r2,h,c,x,y,z,n=12,shadow=true){return shape(g,new THREE.CylinderGeometry(r1,r2,h,n),c,x,y,z,shadow)}
+function ell(g,x,y,z,rx,ry,rz,c,seg=12){const o=shape(g,new THREE.SphereGeometry(1,seg,8),c,x,y,z);o.scale.set(rx,ry,rz);return o}
+function rod(g,a,b,r,c,n=8){const v=new THREE.Vector3(...a),u=new THREE.Vector3(...b),d=u.clone().sub(v);const o=cyl(g,r,r,d.length(),c,...v.clone().add(u).multiplyScalar(.5).toArray(),n);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o}
+function random(seed){let n=seed>>>0;return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}}
+const green=0x197147,deepGreen=0x13563f,yellow=0xf8c744,black=0x253331,frameCol=0x3c4741,steel=0xb5bdad,glass=new THREE.MeshStandardMaterial({color:0x7cbccc,transparent:true,opacity:.48,roughness:.15,metalness:.07,side:THREE.DoubleSide,depthWrite:false});
+const roadWidth=7.2, laneX=-1.8, wheelR=.235, speed=10; // metres and seconds
+const rickshaw=new THREE.Group();scene.add(rickshaw);
+const body=new THREE.Group();rickshaw.add(body);
+// Chassis: 2.65m long, 1.30m wide, approximately 1.78m high.
+box(body,1.16,.18,2.16,deepGreen,0,.38,-.11);
+box(body,1.21,.22,1.36,green,0,.59,-.43);
+box(body,1.23,.36,.22,green,0,.70,-1.06);
+box(body,1.26,.08,.18,frameCol,0,.37,-1.22);
+box(body,1.14,.10,1.10,0x424b41,0,.50,-.25);
+box(body,1.13,.28,.40,0x453d31,0,.79,-.75);
+box(body,1.13,.13,.49,0x6f6e49,0,.98,-.72);
+box(body,.45,.15,.40,0x2e3530,0,.67,.29);
+box(body,.40,.33,.10,0x2e3530,0,.87,.10);
+// Side panels / cabin openings.
+for(const s of [-1,1]){
+ box(body,.075,.29,1.25,green,s*.585,.68,-.38);
+ box(body,.09,.055,1.19,yellow,s*.589,.865,-.36);
+ box(body,.09,.08,1.33,deepGreen,s*.575,.42,-.32);
+ ell(body,s*.54,.40,-.79,.125,.16,.31,green);
+}
+// Tapered sculpted front cowl, full forward fender.
+const cowl=shape(body,new THREE.CylinderGeometry(.39,.50,.61,4),green,0,.66,.78);cowl.rotation.y=Math.PI/4;cowl.scale.set(.89,1,1.03);
+box(body,.74,.08,.085,yellow,0,.84,1.00);
+ell(body,0,.39,1.02,.195,.16,.37,green);
+box(body,.42,.13,.10,deepGreen,0,.51,1.12);
+const lamp=cyl(body,.113,.113,.065,steel,0,.83,1.11,20);lamp.rotation.x=Math.PI/2;
+const lens=cyl(body,.09,.09,.045,0xfff5cd,0,.83,1.15,20);lens.rotation.x=Math.PI/2;
+// Front windshield intentionally flat and geometric.
+const wind=new THREE.Group();wind.position.set(0,1.19,.82);wind.rotation.x=-.16;body.add(wind);
+box(wind,.76,.57,.035,glass,0,0,0,false);box(wind,.83,.035,.043,black,0,.29,0);box(wind,.83,.048,.043,black,0,-.29,0);
+for(const s of [-1,1])box(wind,.035,.59,.043,black,s*.405,0,0);
+box(wind,.025,.56,.05,black,0,0,0);
+for(const s of [-1,1]){
+ rod(body,[s*.53,.83,-1.02],[s*.56,1.63,-1.01],.026,black);
+ rod(body,[s*.48,.85,.71],[s*.53,1.63,.54],.027,black);
+ rod(body,[s*.605,1.58,-1.03],[s*.56,1.64,.64],.028,black);
+ rod(body,[s*.35,1.19,.67],[s*.69,1.29,.84],.017,black);
+ ell(body,s*.70,1.29,.86,.073,.071,.039,black);
+ ell(body,s*.70,1.29,.883,.058,.055,.007,steel);
+}
+// Yellow low-poly canopy, curved shoulders and rear canvas.
+const canopyShape=new THREE.Shape();canopyShape.moveTo(-.65,0);canopyShape.lineTo(-.60,.11);canopyShape.lineTo(-.47,.19);canopyShape.lineTo(.47,.19);canopyShape.lineTo(.60,.11);canopyShape.lineTo(.65,0);canopyShape.closePath();
+const roof=shape(body,new THREE.ExtrudeGeometry(canopyShape,{depth:1.84,bevelEnabled:false}),yellow,0,1.59,-1.16);
+box(body,1.23,.32,.055,yellow,0,1.46,-1.115);
+box(body,.78,.19,.065,black,0,1.46,-1.153);
+box(body,.69,.135,.07,glass,0,1.46,-1.159,false);
+for(const s of [-1,1]){
+ box(body,.085,.29,.11,yellow,s*.56,1.43,-1.10);
+ box(body,.067,.23,.35,yellow,s*.56,1.5,-.96);
+ box(body,.1,.055,1.83,black,s*.61,1.59,-.24);
+ box(body,.18,.11,.06,0x9f302d,s*.39,.69,-1.188);
+ box(body,.13,.043,.065,0xf9b84d,s*.39,.63,-1.191);
+}
+box(body,.43,.14,.04,0xfce39b,0,.56,-1.21);
+for(let i=0;i<4;i++)box(body,.045,.015,.047,black,-.105+i*.07,.56,-1.217);
+// A simple driver silhouette, built entirely from primitive forms.
+ell(body,0,1.11,.32,.19,.29,.15,0x536782);ell(body,0,1.42,.34,.105,.13,.105,0xb77e53);ell(body,0,1.49,.34,.108,.06,.106,0x343333);
+for(const s of [-1,1])rod(body,[s*.15,1.15,.36],[s*.19,.97,.65],.048,0xb77e53);
+rod(body,[-.22,.98,.66],[.22,.98,.66],.022,black);
+// Three independently rotating wheel assemblies, along the X axles.
+const wheels=[];
+function wheel(x,z){
+ const g=new THREE.Group();g.position.set(x,wheelR,z);rickshaw.add(g);wheels.push(g);
+ const tyre=cyl(g,wheelR,wheelR,.13,0x232b2a,0,0,0,24);tyre.rotation.z=Math.PI/2;
+ for(const s of [-1,1]){
+  const rim=cyl(g,.155,.155,.015,0xa4aaa0,s*.074,0,0,16);rim.rotation.z=Math.PI/2;
+  const hub=cyl(g,.068,.068,.027,0x4f5d54,s*.085,0,0,12);hub.rotation.z=Math.PI/2;
+  for(let i=0;i<6;i++){const a=i*Math.PI/3;box(g,.012,.08,.019,0x56655a,s*.085,Math.cos(a)*.105,Math.sin(a)*.105).rotation.x=a}
+ }
+}
+wheel(0,.96);wheel(-.555,-.78);wheel(.555,-.78);
+rod(body,[0,.25,.96],[0,.63,.96],.032,steel);rod(body,[-.555,.235,-.78],[.555,.235,-.78],.022,black);
+// Road keeps its true position relative to the travelling wheels.
+const WORLD_SEG=44, SEGMENTS=9;
+const tiles=[];
+const palettes=[0xf4e4bf,0xd5dfcb,0xf8d3ad,0xc3d6d6,0xe9d6b5,0xead9d2];
+function palm(g,x,z,size,seed){
+ const rng=random(seed),p=new THREE.Group();p.position.set(x,.16,z);p.scale.setScalar(size);g.add(p);
+ const trunkTop=[.38,5.0,.07];
+ rod(p,[0,0,0],[.11,2.1,0],.13,0x8d7950,7);rod(p,[.11,2.1,0],trunkTop,.105,0xa18a55,7);
+ for(let j=0;j<8;j++){
+  const a=j*Math.PI/4+rng()*.2,l=1.9+rng()*.65,w=.22+rng()*.08;
+  const points=[.38,5,.07,.38+Math.cos(a+.18)*l*.57,5.35,.07+Math.sin(a+.18)*l*.57,.38+Math.cos(a)*l,4.44,.07+Math.sin(a)*l,.38+Math.cos(a-.18)*l*.57,5.25,.07+Math.sin(a-.18)*l*.57];
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(points,3));geo.setIndex([0,1,2,0,2,3]);geo.computeVertexNormals();
+  const leafColor=j%2?0x4b8b49:0x357b46; const leaf=mat(leafColor);leaf.side=THREE.DoubleSide;shape(p,geo,leaf,0,0,0);
+ }
+ ell(p,.38,4.96,.07,.18,.19,.18,0x8a8343);
+}
+function lampPost(g,x,z){
+ cyl(g,.08,.12,3.9,0x607373,x,2.08,z,8);cyl(g,.16,.18,.18,0x7c8881,x,.23,z,8);
+ rod(g,[x,4.03,z],[x+.62,4.18,z],.055,0x607373);box(g,.53,.11,.25,0x62736f,x+.62,4.14,z);box(g,.43,.045,.21,0xfff4ce,x+.62,4.06,z);
+}
+function building(g,x,z,w,h,d,color,rng){
+ box(g,w,h,d,color,x,h/2,z);box(g,w+.18,.12,d+.18,0xf4e8d1,x,h+.06,z);
+ const rows=Math.floor(h/1.45),cols=Math.floor(d/1.65);
+ for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
+  const zz=z-d/2+.85+j*1.65,y=.87+i*1.45;
+  box(g,.045,.72,.86,0x59848b,x-w/2-.025,y,zz,false);box(g,.11,.09,.96,0xf1e2c7,x-w/2-.055,y-.41,zz,false);
+ }
+ if(rng()>.5)box(g,1.15,.60,1.55,0xb4b7ae,x,h+.37,z);
+}
+// Batching static tile geometry by material and shadow mode keeps draw calls low.
+function batchTile(g){
+ g.updateMatrixWorld(true);const batches=new Map(),original=[];
+ g.traverse(o=>{if(!o.isMesh)return;original.push(o);const key=o.material.uuid+':'+o.castShadow;let b=batches.get(key);if(!b){b={material:o.material,shadow:o.castShadow,p:[],n:[],count:0};batches.set(key,b)}const geo=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();geo.applyMatrix4(o.matrixWorld);const p=geo.attributes.position.array,n=geo.attributes.normal.array;b.p.push(p);b.n.push(n);b.count+=p.length;geo.dispose()});
+ for(const o of original){o.geometry.dispose();o.removeFromParent()}g.clear();
+ for(const b of batches.values()){const p=new Float32Array(b.count),n=new Float32Array(b.count);let i=0;for(let j=0;j<b.p.length;j++){p.set(b.p[j],i);n.set(b.n[j],i);i+=b.p[j].length}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(p,3));geo.setAttribute('normal',new THREE.BufferAttribute(n,3));geo.computeBoundingSphere();const m=new THREE.Mesh(geo,b.material);m.castShadow=b.shadow;m.receiveShadow=true;g.add(m)}
+}
+function tile(seed){
+ const g=new THREE.Group(),rng=random(seed+391);scene.add(g);
+ box(g,roadWidth,.10,WORLD_SEG,0x565e61,0,-.05,0,false);
+ for(let z=-20;z<22;z+=6)box(g,.12,.006,2.8,0xeae2b8,0,.007,z,false);
+ for(const x of [-3.48,3.48])box(g,.085,.007,WORLD_SEG,0xe8e2cc,x,.008,0,false);
+ box(g,2.35,.16,WORLD_SEG,0xcdbfa6,-4.775,.02,0);box(g,1.72,.16,WORLD_SEG,0xd5c5a9,4.46,.02,0);
+ for(const s of [-1,1])for(let z=-21;z<22;z+=1.4)box(g,.20,.16,1.38,Math.round((z+21)/1.4)%2?0xd9d1bb:0xf0e4c7,s*3.64,.09,z,false);
+ // Seawall, promenade railings, sea and reflected streaks.
+ box(g,.48,.55,WORLD_SEG,0xb5aa91,-6.12,.12,0);
+ box(g,.62,.13,WORLD_SEG,0xe4d5b7,-6.12,.47,0);
+ for(let z=-21;z<22;z+=3.1){
+  box(g,.21,.62,.21,0xdcd1b6,-6.09,.80,z);
+  box(g,.14,.065,3.1,0xf3e4c5,-6.09,1.10,z+1.55);
+  box(g,.065,.065,3.1,0x8eaaa4,-6.09,.78,z+1.55);
+ }
+ box(g,114,.10,WORLD_SEG,0x4aa6b7,-63.4,-.31,0,false);
+ for(let i=0;i<37;i++){
+  const xx=-7.4-rng()*49,zz=-21+rng()*42;
+  box(g,.10+rng()*.18,.006,1.2+rng()*4.0,i%3?0x65b5c1:0x9dd4d8,xx,-.25,zz,false);
+ }
+ for(let z=-20;z<22;z+=11){
+  palm(g,-4.55,z,.80+rng()*.17,seed*100+Math.floor(z+40));lampPost(g,4.33,z+5);
+  if(Math.floor((z+20)/11)%2===0){
+   const bench=new THREE.Group();g.add(bench);bench.position.set(-5.28,.1,z+5);
+   box(bench,.48,.09,1.66,0xa4784e,0,.42,0);box(bench,.075,.42,1.66,0xa4784e,-.23,.68,0);
+   for(const k of [-.62,.62])box(bench,.35,.36,.10,0x64776e,0,.20,k);
+  }
+ }
+ // Inland verge and understated, individually varied apartment blocks.
+ box(g,34,.10,WORLD_SEG,0x8fac79,22.4,-.03,0,false);
+ for(let i=0;i<4;i++){
+  const z=-16.5+i*11,w=5.3+rng()*2,h=4+rng()*6,d=8+rng()*1.4;
+  building(g,10+w/2,z,w,h,d,palettes[(i+seed)%palettes.length],rng);
+  if(i%2===0)palm(g,6.2,z+3,.66+rng()*.20,seed*51+i);
+ }
+ batchTile(g);return g;
+}
+for(let i=0;i<SEGMENTS;i++)tiles.push(tile(i));
+// Distant undulating islands: time-positioned to stay toward the horizon.
+const horizon=new THREE.Group();scene.add(horizon);
+for(let i=0;i<10;i++){
+ const land=ell(horizon,-80-i*2,-.8,i*22-90,8+i%3*3,1.8+i%4*.45,12+i%3*4,0x719f9b,10);land.castShadow=false;
+}
+const FPS=60,MAX_FRAME=7200,MAX_TIME=MAX_FRAME/FPS;
+let playing=true,latchTime=0,latchClock=performance.now(),currentTime=0;
+const positiveMod=(n,m)=>((n%m)+m)%m;
+function renderAtTime(seconds){
+ if(!Number.isFinite(seconds)||seconds<0)throw new RangeError('time must be a finite non-negative number');
+ const distance=seconds*speed;
+ rickshaw.position.set(laneX,0,distance);
+ // Radians = path length / radius; no accumulating rotation or frame deltas.
+ for(const w of wheels)w.rotation.x=distance/wheelR;
+ const center=Math.floor(distance/WORLD_SEG);
+ for(let i=center-4;i<=center+4;i++)tiles[positiveMod(i,SEGMENTS)].position.z=i*WORLD_SEG;
+ horizon.position.z=distance;
+ const sway=.45*Math.sin(seconds*.16);
+ camera.position.set(3.6+sway,2.9,distance-5.6);
+ camera.lookAt(-1.7,.98,distance+(camera.aspect<.85?.5:1.8));
+ sun.position.set(-18,24,distance-12);sun.target.position.set(0,0,distance);
+ renderer.render(scene,camera);
+ currentTime=seconds;
+ $('#distance').textContent=(distance/1000).toFixed(3)+' km';
+ const m=Math.floor(seconds/60),s=(seconds%60).toFixed(3).padStart(6,'0');$('#time').textContent=String(m).padStart(2,'0')+':'+s;
+ const f=Math.round(seconds*FPS);$('#timeline').value=Math.min(f,MAX_FRAME);$('#frame').textContent='FRAME '+f+' · 60 FPS';
+ return {time:seconds,distanceMetres:distance,wheelAngleRadians:distance/wheelR,speedMetresPerSecond:speed};
+}
+function pause(){playing=false;$('#play').textContent='▶';$('#play').setAttribute('aria-label','Play');$('#status').textContent='PAUSED';$('#statusDot').style.background='#ffce50'}
+function seek(frame){pause();latchTime=Math.max(0,Math.min(MAX_FRAME,frame))/FPS;renderAtTime(latchTime)}
+function toggle(){if(playing){latchTime=currentTime;pause()}else{if(currentTime>=MAX_TIME)latchTime=0;else latchTime=currentTime;latchClock=performance.now();playing=true;$('#play').textContent='Ⅱ';$('#play').setAttribute('aria-label','Pause');$('#status').textContent='PLAYING';$('#statusDot').style.background='#bdf5ac'}}
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<.85?65:53;camera.updateProjectionMatrix();renderAtTime(currentTime)}
+addEventListener('resize',resize);$('#play').addEventListener('click',toggle);$('#reset').addEventListener('click',()=>seek(0));$('#prev').addEventListener('click',()=>seek(Math.round(currentTime*FPS)-1));$('#next').addEventListener('click',()=>seek(Math.round(currentTime*FPS)+1));$('#timeline').addEventListener('input',e=>seek(Number(e.target.value)));
+$('#shot').addEventListener('click',()=>{const a=document.createElement('a');a.download='seafront-frame-'+String(Math.round(currentTime*FPS)).padStart(5,'0')+'.png';a.href=canvas.toDataURL('image/png');a.click()});
+addEventListener('keydown',e=>{if(e.target.matches('button,input'))return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.code==='ArrowLeft'){e.preventDefault();seek(Math.round(currentTime*FPS)-1)}if(e.code==='ArrowRight'){e.preventDefault();seek(Math.round(currentTime*FPS)+1)}if(e.key.toLowerCase()==='r')seek(0)});
+// Deterministic external frame rendering API; pauses interactive playback.
+window.renderAtTime=t=>{pause();latchTime=t;return renderAtTime(t)};
+window.renderFrame=(frame,fps=60)=>{if(!Number.isInteger(frame)||frame<0||!(fps>0))throw new RangeError('invalid frame or FPS');return window.renderAtTime(frame/fps)};
+window.sceneInfo=Object.freeze({wheelRadiusMetres:wheelR,speedMetresPerSecond:speed,vehicleLengthMetres:2.65,vehicleWidthMetres:1.30,vehicleHeightMetres:1.78,roadWidthMetres:roadWidth});
+resize();const param=new URLSearchParams(location.search);
+if(param.has('frame'))window.renderFrame(Number(param.get('frame')),Number(param.get('fps')||60));else if(param.has('t'))window.renderAtTime(Number(param.get('t')));
+$('#loading').remove();
+function tick(now){requestAnimationFrame(tick);if(playing){let t=latchTime+(now-latchClock)/1000;if(t>=MAX_TIME){t=MAX_TIME;pause();latchTime=t}renderAtTime(t)}}requestAnimationFrame(tick);
+}catch(error){console.error(error);loadMessage.textContent='Unable to initialise the 3D scene. Check that your browser supports WebGL 2 and reload.'}
+</script>
+</body>
+</html>
