@@ -30,8 +30,60 @@ const loadMessage=document.querySelector('#loadMessage');
 try {
 const THREE=await import('./three.module.js');
 const $=s=>document.querySelector(s), canvas=$('#scene');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,preserveDrawingBuffer:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+// Render the same Three.js scene with Canvas 2D if WebGL2 is unavailable.
+// This keeps the timeline usable on basic or virtualised browsers.
+function softwareRenderer(canvas){
+ const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('Canvas not supported');
+ let W=1,H=1;const view=new THREE.Matrix4(),pv=new THREE.Matrix4(),frustum=new THREE.Frustum(),matx=new THREE.Matrix4(),light=new THREE.Vector3(),colorCache=new Map();
+ const baseColors=new Set([0x565e61,0xcdbfa6,0xd5c5a9,0x4aa6b7,0x8fac79]),stripeColors=new Set([0xeae2b8,0xe8e2cc,0x65b5c1,0x9dd4d8]);
+ function fillColor(material,shade,depth){
+  const col=material.color.getHex(THREE.SRGBColorSpace),q=Math.round(shade*16),fog=Math.max(0,Math.min(10,Math.floor((depth-48)/7)));
+  const key=col+':'+q+':'+fog;if(colorCache.has(key))return colorCache.get(key);
+  const scale=q/16,f=fog/10,clamp=v=>Math.round(Math.max(0,Math.min(255,v))),c='rgb('+clamp(((col>>16)&255)*scale*(1-f)+170*f)+','+clamp(((col>>8)&255)*scale*(1-f)+219*f)+','+clamp((col&255)*scale*(1-f)+234*f)+')';colorCache.set(key,c);return c;
+ }
+ function render(scene,camera){
+  scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);view.copy(camera.matrixWorldInverse);pv.multiplyMatrices(camera.projectionMatrix,view);frustum.setFromProjectionMatrix(pv);
+  light.set(-.5,.8,-.35).transformDirection(view);
+  const fx=W*.5*camera.projectionMatrix.elements[0],fy=H*.5*camera.projectionMatrix.elements[5],cx=W/2,cy=H/2,near=.15;
+  const groups=[[],[],[]];
+  scene.traverseVisible(o=>{
+   if(!o.isMesh||!o.material.color||!frustum.intersectsObject(o))return;
+   if(Math.abs(o.parent.position.z-camera.position.z)>110&&o.parent!==scene)return;
+   const m=o.material, hex=m.color.getHex(THREE.SRGBColorSpace),layer=baseColors.has(hex)?0:stripeColors.has(hex)?1:2;
+   const g=o.geometry,ps=g.attributes.position,ix=g.index?.array;matx.multiplyMatrices(view,o.matrixWorld);const e=matx.elements;
+   const arr=new Float32Array(ps.count*3),data=ps.array;
+   for(let k=0;k<ps.count;k++){const j=k*3,x=data[j],y=data[j+1],z=data[j+2];arr[j]=e[0]*x+e[4]*y+e[8]*z+e[12];arr[j+1]=e[1]*x+e[5]*y+e[9]*z+e[13];arr[j+2]=e[2]*x+e[6]*y+e[10]*z+e[14]}
+   const count=ix?ix.length:ps.count;
+   for(let i=0;i<count;i+=3){
+    const a=(ix?ix[i]:i)*3,b=(ix?ix[i+1]:i+1)*3,c=(ix?ix[i+2]:i+2)*3;
+    const az=arr[a+2],bz=arr[b+2],cz=arr[c+2];if((az>=-near&&bz>=-near&&cz>=-near)||(az< -140&&bz< -140&&cz< -140))continue;
+    const ux=arr[b]-arr[a],uy=arr[b+1]-arr[a+1],uz=bz-az,vx=arr[c]-arr[a],vy=arr[c+1]-arr[a+1],vz=cz-az;
+    let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+    const orientation=nx*arr[a]+ny*arr[a+1]+nz*az;
+    if(orientation>=0&&m.side!==THREE.DoubleSide)continue;
+    if(orientation>=0){nx=-nx;ny=-ny;nz=-nz}
+    const norm=Math.hypot(nx,ny,nz)||1,shade=.73+.30*Math.max(0,(nx*light.x+ny*light.y+nz*light.z)/norm)+.08*Math.abs(ny/norm);
+    const depth=-(az+bz+cz)/3,points=[];
+    if(az<-near&&bz<-near&&cz<-near){
+     points.push(cx-arr[a]*fx/az,cy+arr[a+1]*fy/az,cx-arr[b]*fx/bz,cy+arr[b+1]*fy/bz,cx-arr[c]*fx/cz,cy+arr[c+1]*fy/cz);
+    }else{
+     const verts=[a,b,c];
+     for(let j=0;j<3;j++){const k=verts[j],l=verts[(j+1)%3],z=arr[k+2],zz=arr[l+2],inside=z< -near,next=zz< -near;if(inside)points.push(cx-arr[k]*fx/z,cy+arr[k+1]*fy/z);if(inside!==next){const t=(-near-z)/(zz-z),x=arr[k]+t*(arr[l]-arr[k]),y=arr[k+1]+t*(arr[l+1]-arr[k+1]);points.push(cx+x*fx/near,cy-y*fy/near)}}
+    }
+    if(points.length<6)continue;let minx=Infinity,maxx=-Infinity,miny=Infinity,maxy=-Infinity;for(let j=0;j<points.length;j+=2){minx=Math.min(minx,points[j]);maxx=Math.max(maxx,points[j]);miny=Math.min(miny,points[j+1]);maxy=Math.max(maxy,points[j+1])}if(maxx<0||minx>W||maxy<0||miny>H)continue;
+    groups[layer].push({p:points,d:depth,style:fillColor(m,shade,depth),alpha:m.transparent?Math.max(.45,m.opacity):1});
+   }
+  });
+  ctx.fillStyle='#aadbea';ctx.fillRect(0,0,W,H);
+  for(const fs of groups){fs.sort((a,b)=>b.d-a.d);for(const f of fs){ctx.globalAlpha=f.alpha;ctx.fillStyle=f.style;ctx.beginPath();ctx.moveTo(f.p[0],f.p[1]);for(let j=2;j<f.p.length;j+=2)ctx.lineTo(f.p[j],f.p[j+1]);ctx.closePath();ctx.fill();}}
+  ctx.globalAlpha=1;
+ }
+ return {isSoftware:true,shadowMap:{},setPixelRatio(){},setSize(w,h){const scale=Math.min(1,1050/w,780/h);W=canvas.width=Math.max(1,Math.round(w*scale));H=canvas.height=Math.max(1,Math.round(h*scale))},render}
+}
+let renderer;
+const context=canvas.getContext('webgl2',{antialias:true,alpha:false,preserveDrawingBuffer:true});
+if(context){renderer=new THREE.WebGLRenderer({canvas,context,antialias:true,alpha:false,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap}
+else{renderer=softwareRenderer(canvas)}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xaadbea);scene.fog=new THREE.Fog(0xaadbea,65,175);
 const camera=new THREE.PerspectiveCamera(53,1,.1,240);
 const ambient=new THREE.HemisphereLight(0xfff4d8,0x8ea8a5,2.3);scene.add(ambient);
@@ -233,8 +285,8 @@ window.sceneInfo=Object.freeze({wheelRadiusMetres:wheelR,speedMetresPerSecond:sp
 resize();const param=new URLSearchParams(location.search);
 if(param.has('frame'))window.renderFrame(Number(param.get('frame')),Number(param.get('fps')||60));else if(param.has('t'))window.renderAtTime(Number(param.get('t')));
 $('#loading').remove();
-function tick(now){requestAnimationFrame(tick);if(playing){let t=latchTime+(now-latchClock)/1000;if(t>=MAX_TIME){t=MAX_TIME;pause();latchTime=t}renderAtTime(t)}}requestAnimationFrame(tick);
-}catch(error){console.error(error);loadMessage.textContent='Unable to initialise the 3D scene. Check that your browser supports WebGL 2 and reload.'}
+let lastDraw=-Infinity;function tick(now){requestAnimationFrame(tick);if(playing&&(!renderer.isSoftware||now-lastDraw>=50)){lastDraw=now;let t=latchTime+(now-latchClock)/1000;if(t>=MAX_TIME){t=MAX_TIME;pause();latchTime=t}renderAtTime(t)}}requestAnimationFrame(tick);
+}catch(error){console.error(error);loadMessage.textContent='Unable to initialise the scene. Please reload the page.'}
 </script>
 </body>
 </html>
