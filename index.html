@@ -9,17 +9,28 @@
 .controls{pointer-events:auto;flex:1;max-width:580px;background:#153b3bdf;border:1px solid #ffffff26;border-radius:19px;padding:13px 16px;backdrop-filter:blur(16px);box-shadow:0 10px 35px #12323830}.control-top{display:flex;align-items:center;gap:8px;margin-bottom:9px}.transport{width:35px;height:35px;border-radius:9px;background:#ffffff14;display:grid;place-items:center;line-height:1;font-size:16px;flex-shrink:0}.transport:hover,.shot:hover{background:#ffffff25}.play{background:#ffce50!important;color:#1a3c36;font-weight:bold;font-size:16px}.time{margin-left:4px;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px;font-weight:600}.frame{color:#cfe5dc;font-size:11px;margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}.track{width:100%;display:block;accent-color:#ffce50;height:22px;margin:0;cursor:pointer}.shot{pointer-events:auto;border-radius:13px;height:49px;min-width:49px;background:#153b3bdd;border:1px solid #ffffff26;display:grid;place-items:center;font-size:20px}.shot svg{width:22px;height:22px}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.loading{position:absolute;inset:0;display:grid;place-items:center;background:#143b3e;color:white;z-index:5;text-align:center;padding:30px}.loading div{max-width:350px}.loading strong{font-size:24px;display:block;margin-bottom:10px}.loading p{opacity:.8;font-size:14px;line-height:1.5}
 @media(max-width:680px){.ui{padding:15px 12px max(12px,env(safe-area-inset-bottom));}.brand{gap:9px}.mark{height:36px;width:36px;border-radius:11px}.brand strong{font-size:16px}.brand span{font-size:9px;letter-spacing:1.6px}.badge{padding:8px 9px;font-size:9px}.bottom{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.speed{padding:9px 13px;min-width:0;width:max-content;border-radius:12px}.speed strong{font-size:34px;letter-spacing:-2px}.speed small{font-size:9px}.speed .distance{font-size:10px;margin-top:2px}.controls{grid-row:2;grid-column:1 / 3;max-width:none;border-radius:13px;padding:9px 12px}.shot{grid-column:2;grid-row:1;height:42px;min-width:42px}.transport{width:31px;height:31px}.control-top{gap:7px;margin-bottom:4px}}
 @media(max-height:430px) and (min-width:681px){.ui{padding:12px}.speed{padding:9px 13px}.speed strong{font-size:34px}.controls{padding:8px 12px}.transport{height:30px;width:30px}}
+
+[hidden]{display:none!important}.game-ui-right{display:flex;align-items:flex-end;gap:8px;flex-direction:column;pointer-events:auto}.mode-switch{display:flex;gap:3px;background:#153b3bd9;border:1px solid #ffffff35;padding:4px;border-radius:14px;backdrop-filter:blur(12px);box-shadow:0 8px 25px #17373733}.mode-switch button{padding:9px 14px;border-radius:10px;white-space:nowrap;font-size:12px;font-weight:750;color:#e1f0e9;letter-spacing:.2px}.mode-switch button[aria-pressed="true"]{background:#f6c74e;color:#173b34}.mode-switch button:not([aria-pressed="true"]):hover{background:#ffffff1d}.badge{align-self:flex-end}
+.drive-controls{pointer-events:auto;flex:1;max-width:690px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}.drive-group{display:flex;align-items:flex-end;gap:10px}.drive-button{min-width:74px;min-height:72px;padding:12px 16px 10px;border-radius:19px;background:#153b3bdc;border:1px solid #ffffff40;box-shadow:0 9px 32px #112c3560;backdrop-filter:blur(13px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .08s,background .08s;white-space:nowrap}.drive-button strong{font-size:26px;line-height:1;text-shadow:none}.drive-button span{font-size:10px;letter-spacing:.7px;font-weight:750}.drive-button .key{font-size:9px;opacity:.65;line-height:1}.drive-button.accel{background:#f6c74e;color:#163d35;border-color:#fff2b270}.drive-button.brake{background:#694840de;border-color:#ffb8a84a}.drive-button.active{transform:scale(.93);background:#ffffff9f;color:#173b34;box-shadow:inset 0 0 0 2px #fff9}.drive-button.accel.active{background:#ffe493}.drive-button.brake.active{background:#f0ada0}.drive-reset{pointer-events:auto;height:40px;min-width:40px;border:1px solid #ffffff30;background:#153b3bd9;border-radius:12px;font-weight:750;font-size:19px}.drive-center{display:flex;flex-direction:column;align-items:center;gap:9px;flex:1}.drive-hint{font-size:12px;text-shadow:0 1px 4px #102625;color:#f1f7ed;white-space:nowrap;font-weight:600}.road-state{font-size:10px;letter-spacing:1.2px;color:#e5f2e9;text-shadow:0 1px 4px #102625;min-height:12px}
+@media(max-width:680px){.top{gap:8px}.brand strong{font-size:15px}.mode-switch{border-radius:11px;padding:3px}.mode-switch button{font-size:10px;padding:8px 9px;border-radius:8px}.game-ui-right{gap:5px}.badge{padding:6px 8px}.drive-controls{grid-row:2;grid-column:1/3;width:100%;max-width:none;gap:7px}.drive-group{gap:7px}.drive-button{min-width:59px;min-height:65px;border-radius:15px;padding:9px 8px;gap:5px}.drive-button strong{font-size:23px}.drive-button span{font-size:9px}.drive-button .key,.drive-hint{display:none}.drive-reset{min-width:35px;height:35px}.drive-center{gap:4px}.road-state{font-size:8px}.speed{pointer-events:auto}.bottom{row-gap:8px}.brand span{letter-spacing:1px}.top .mark{width:31px;height:31px;font-size:19px}}
+@media(max-width:370px){.drive-button{min-width:50px;padding:8px 6px}.drive-group{gap:5px}.drive-controls{gap:5px}.brand strong{font-size:13px}.mode-switch button{padding:7px 7px}.drive-center{min-width:35px}}
+@media(max-height:430px) and (min-width:681px){.drive-button{min-height:58px;min-width:64px;padding:8px 12px;border-radius:14px}.drive-button .key{display:none}}
 </style>
 </head>
 <body>
 <canvas id="scene" aria-label="Animated three-dimensional rickshaw driving beside the sea"></canvas>
 <div class="ui">
-  <div class="top"><div class="brand"><div class="mark">R</div><div><strong>Seafront Rickshaw</strong><span>Coastal drive</span></div></div><div class="badge"><i class="dot" id="statusDot"></i><span id="status">PLAYING</span></div></div>
+  <div class="top"><div class="brand"><div class="mark">R</div><div><strong>Seafront Rickshaw</strong><span>Coastal drive</span></div></div><div class="game-ui-right"><div class="mode-switch" aria-label="Driving mode"><button id="driveMode" aria-pressed="true">Drive</button><button id="autoMode" aria-pressed="false">Auto / Frames</button></div><div class="badge"><i class="dot" id="statusDot"></i><span id="status">LIVE DRIVE</span></div></div></div>
   <div class="bottom">
-    <div class="speed"><small>CRUISING</small><div><strong id="speed">36</strong><span>km/h</span></div><span class="distance" id="distance">0.000 km</span></div>
-    <section class="controls" aria-label="Animation timeline">
+    <div class="speed"><small id="speedLabel">SPEED</small><div><strong id="speed">0</strong><span>km/h</span></div><span class="distance" id="distance">0.000 km</span></div>
+    <section id="cinemaControls" class="controls" aria-label="Animation timeline" hidden>
       <div class="control-top"><button class="transport" id="reset" aria-label="Restart" title="Restart (R)">↺</button><button class="transport" id="prev" aria-label="Previous frame" title="Previous frame (Left arrow)">◀</button><button class="transport play" id="play" aria-label="Pause" title="Play / pause (Space)">Ⅱ</button><button class="transport" id="next" aria-label="Next frame" title="Next frame (Right arrow)">▶</button><span class="time" id="time">00:00.000</span><span class="frame" id="frame">FRAME 0 · 60 FPS</span></div>
       <label class="sr-only" for="timeline">Animation time</label><input class="track" id="timeline" type="range" min="0" max="7200" step="1" value="0">
+    </section>
+    <section class="drive-controls" id="driveControls" aria-label="Live vehicle controls">
+      <div class="drive-group"><button class="drive-button" id="left" data-drive="left" aria-label="Steer left"><strong>←</strong><span>LEFT</span><span class="key">A / ←</span></button><button class="drive-button" id="right" data-drive="right" aria-label="Steer right"><strong>→</strong><span>RIGHT</span><span class="key">D / →</span></button></div>
+      <div class="drive-center"><span class="drive-hint">Hold WASD or arrow keys</span><span id="roadState" class="road-state">ROAD CLEAR</span><button id="driveReset" class="drive-reset" aria-label="Reset drive" title="Reset drive (R)">↺</button></div>
+      <div class="drive-group"><button class="drive-button brake" id="brake" data-drive="brake" aria-label="Brake"><strong>▰</strong><span>BRAKE</span><span class="key">S / ↓</span></button><button class="drive-button accel" id="accelerate" data-drive="gas" aria-label="Accelerate"><strong>▲</strong><span>GAS</span><span class="key">W / ↑</span></button></div>
     </section>
     <button class="shot" id="shot" aria-label="Save current frame as PNG" title="Save frame as PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6 9.5 3h5L16 6h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="4"/></svg></button>
   </div>
@@ -39,11 +50,11 @@ function softwareRenderer(canvas){
  function fillColor(material,shade,depth){
   const col=material.color.getHex(THREE.SRGBColorSpace),q=Math.round(shade*16),fog=Math.max(0,Math.min(10,Math.floor((depth-48)/7)));
   const key=col+':'+q+':'+fog;if(colorCache.has(key))return colorCache.get(key);
-  const scale=q/16,f=fog/10,clamp=v=>Math.round(Math.max(0,Math.min(255,v))),c='rgb('+clamp(((col>>16)&255)*scale*(1-f)+170*f)+','+clamp(((col>>8)&255)*scale*(1-f)+219*f)+','+clamp((col&255)*scale*(1-f)+234*f)+')';colorCache.set(key,c);return c;
+  const scale=q/16,f=fog/10,warm=Math.max(0,Math.min(1,(scale-.78)/.32)),clamp=v=>Math.round(Math.max(0,Math.min(255,v))),c='rgb('+clamp(((col>>16)&255)*scale*(.96+.09*warm)*(1-f)+228*f)+','+clamp(((col>>8)&255)*scale*(1-f)+226*f)+','+clamp((col&255)*scale*(1.06-.18*warm)*(1-f)+209*f)+')';colorCache.set(key,c);return c;
  }
  function render(scene,camera){
   scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);view.copy(camera.matrixWorldInverse);pv.multiplyMatrices(camera.projectionMatrix,view);frustum.setFromProjectionMatrix(pv);
-  light.set(-.5,.8,-.35).transformDirection(view);
+  light.copy(sunDirection).transformDirection(view);
   const fx=W*.5*camera.projectionMatrix.elements[0],fy=H*.5*camera.projectionMatrix.elements[5],cx=W/2,cy=H/2,near=.15;
   const groups=[[],[],[]];
   scene.traverseVisible(o=>{
@@ -74,7 +85,10 @@ function softwareRenderer(canvas){
     groups[layer].push({p:points,d:depth,style:fillColor(m,shade,depth),alpha:m.transparent?Math.max(.45,m.opacity):1});
    }
   });
-  ctx.fillStyle='#aadbea';ctx.fillRect(0,0,W,H);
+  const horizonDir=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);horizonDir.y=0;horizonDir.normalize().transformDirection(view);const horizonY=Math.max(H*.1,Math.min(H*.8,cy+horizonDir.y*fy/horizonDir.z));
+  const gradient=ctx.createLinearGradient(0,0,0,H);gradient.addColorStop(0,'#659fc9');gradient.addColorStop(Math.min(.92,horizonY/H),'#e4e2d1');gradient.addColorStop(1,'#a7bfc1');ctx.fillStyle=gradient;ctx.fillRect(0,0,W,H);
+  const sd=sunDirection.clone().transformDirection(view);if(sd.z<-.05){const sx=cx-sd.x*fx/sd.z,sy=cy+sd.y*fy/sd.z,glowSize=H*.27;
+   const halo=ctx.createRadialGradient(sx,sy,0,sx,sy,glowSize);halo.addColorStop(0,'#ffdfa0b8');halo.addColorStop(.25,'#ffdfa050');halo.addColorStop(1,'#ffdfa000');ctx.fillStyle=halo;ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff4d0';ctx.beginPath();ctx.arc(sx,sy,Math.max(5,fy*.013),0,Math.PI*2);ctx.fill()}
   for(const fs of groups){fs.sort((a,b)=>b.d-a.d);for(const f of fs){ctx.globalAlpha=f.alpha;ctx.fillStyle=f.style;ctx.beginPath();ctx.moveTo(f.p[0],f.p[1]);for(let j=2;j<f.p.length;j+=2)ctx.lineTo(f.p[j],f.p[j+1]);ctx.closePath();ctx.fill();}}
   ctx.globalAlpha=1;
  }
@@ -84,10 +98,35 @@ let renderer;
 const context=canvas.getContext('webgl2',{antialias:true,alpha:false,preserveDrawingBuffer:true});
 if(context){renderer=new THREE.WebGLRenderer({canvas,context,antialias:true,alpha:false,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap}
 else{renderer=softwareRenderer(canvas)}
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xaadbea);scene.fog=new THREE.Fog(0xaadbea,65,175);
+// One procedural sky supplies both the visible sky and the prefiltered ambient radiance.
+const skyZenith=new THREE.Color(0x659fc9),skyHorizon=new THREE.Color(0xe4e2d1),skyGround=new THREE.Color(0x7196a0);
+const skySun=new THREE.Color(0xffdfa0),sunDirection=new THREE.Vector3(-.62,.20,.76).normalize();
+const skyMaterial=new THREE.ShaderMaterial({
+ uniforms:{zenith:{value:skyZenith},horizon:{value:skyHorizon},ground:{value:skyGround},sunTint:{value:skySun},sunDir:{value:sunDirection}},
+ vertexShader:`varying vec3 vWorld; void main(){vWorld=(modelMatrix*vec4(position,1.0)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+ fragmentShader:`varying vec3 vWorld; uniform vec3 zenith,horizon,ground,sunTint,sunDir;
+ void main(){vec3 d=normalize(vWorld-cameraPosition);float up=smoothstep(0.0,0.82,max(d.y,0.0));
+ vec3 c=mix(horizon,zenith,up);c=mix(c,ground,smoothstep(0.0,0.65,max(-d.y,0.0)));
+ float a=max(0.0,dot(d,sunDir));float glow=pow(a,24.0);c=mix(c,sunTint,glow);
+ float disk=smoothstep(cos(radians(0.9)),cos(radians(0.52)),a);
+ c=mix(c,sunTint*4.5,disk);gl_FragColor=vec4(c,1.0);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ }`,side:THREE.BackSide,depthWrite:false,toneMapped:false
+});
+const scene=new THREE.Scene();scene.background=skyHorizon.clone();scene.fog=new THREE.Fog(skyHorizon,65,175);
 const camera=new THREE.PerspectiveCamera(53,1,.1,240);
-const ambient=new THREE.HemisphereLight(0xfff4d8,0x8ea8a5,2.3);scene.add(ambient);
-const sun=new THREE.DirectionalLight(0xffe4ac,2.35);sun.position.set(-18,24,-12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-21;sun.shadow.camera.right=21;sun.shadow.camera.top=21;sun.shadow.camera.bottom=-21;sun.shadow.camera.near=.5;sun.shadow.camera.far=75;sun.shadow.normalBias=.025;scene.add(sun,sun.target);
+const visibleSky=new THREE.Mesh(new THREE.SphereGeometry(180,40,24),skyMaterial);visibleSky.frustumCulled=false;visibleSky.renderOrder=-1000;scene.add(visibleSky);
+// PMREMGenerator filters this exact sky into a roughness-dependent environment map.
+let skyEnvironmentTarget=null;
+if(!renderer.isSoftware){
+ const skyBakeScene=new THREE.Scene(),bakeDome=new THREE.Mesh(new THREE.SphereGeometry(100,40,24),skyMaterial);
+ bakeDome.frustumCulled=false;skyBakeScene.add(bakeDome);
+ const pmrem=new THREE.PMREMGenerator(renderer);skyEnvironmentTarget=pmrem.fromScene(skyBakeScene,0.03,0.1,220);scene.environment=skyEnvironmentTarget.texture;scene.environmentIntensity=1.05;
+ pmrem.dispose();bakeDome.geometry.dispose();
+}
+const sun=new THREE.DirectionalLight(skySun,2.35); // light chromaticity matches the sky immediately around the solar disc
+sun.position.copy(sunDirection).multiplyScalar(42);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-23;sun.shadow.camera.right=23;sun.shadow.camera.top=23;sun.shadow.camera.bottom=-23;sun.shadow.camera.near=.5;sun.shadow.camera.far=90;sun.shadow.normalBias=.035;scene.add(sun,sun.target);
 const mats=new Map();
 function mat(c,roughness=.95){const k=c+'-'+roughness;if(!mats.has(k))mats.set(k,new THREE.MeshStandardMaterial({color:c,roughness,flatShading:true}));return mats.get(k)}
 function shape(g,geo,c,x,y,z,shadow=true){const o=new THREE.Mesh(geo,typeof c==='number'?mat(c):c);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;g.add(o);return o}
@@ -157,9 +196,9 @@ ell(body,0,1.11,.32,.19,.29,.15,0x536782);ell(body,0,1.42,.34,.105,.13,.105,0xb7
 for(const s of [-1,1])rod(body,[s*.15,1.15,.36],[s*.19,.97,.65],.048,0xb77e53);
 rod(body,[-.22,.98,.66],[.22,.98,.66],.022,black);
 // Three independently rotating wheel assemblies, along the X axles.
-const wheels=[];
-function wheel(x,z){
- const g=new THREE.Group();g.position.set(x,wheelR,z);rickshaw.add(g);wheels.push(g);
+const wheels=[];let frontPivot;
+function wheel(x,z,front=false){
+ const pivot=new THREE.Group();pivot.position.set(x,wheelR,z);rickshaw.add(pivot);if(front)frontPivot=pivot;const g=new THREE.Group();pivot.add(g);wheels.push(g);
  const tyre=cyl(g,wheelR,wheelR,.13,0x232b2a,0,0,0,24);tyre.rotation.z=Math.PI/2;
  for(const s of [-1,1]){
   const rim=cyl(g,.155,.155,.015,0xa4aaa0,s*.074,0,0,16);rim.rotation.z=Math.PI/2;
@@ -167,7 +206,7 @@ function wheel(x,z){
   for(let i=0;i<6;i++){const a=i*Math.PI/3;box(g,.012,.08,.019,0x56655a,s*.085,Math.cos(a)*.105,Math.sin(a)*.105).rotation.x=a}
  }
 }
-wheel(0,.96);wheel(-.555,-.78);wheel(.555,-.78);
+wheel(0,.96,true);wheel(-.555,-.78);wheel(.555,-.78);
 rod(body,[0,.25,.96],[0,.63,.96],.032,steel);rod(body,[-.555,.235,-.78],[.555,.235,-.78],.022,black);
 // Road keeps its true position relative to the travelling wheels.
 const WORLD_SEG=44, SEGMENTS=9;
@@ -213,8 +252,7 @@ function tile(seed){
  box(g,2.35,.16,WORLD_SEG,0xcdbfa6,-4.775,.02,0);box(g,1.72,.16,WORLD_SEG,0xd5c5a9,4.46,.02,0);
  for(const s of [-1,1])for(let z=-21;z<22;z+=1.4)box(g,.20,.16,1.38,Math.round((z+21)/1.4)%2?0xd9d1bb:0xf0e4c7,s*3.64,.09,z,false);
  // Seawall, promenade railings, sea and reflected streaks.
- box(g,.48,.55,WORLD_SEG,0xb5aa91,-6.12,.12,0);
- box(g,.62,.13,WORLD_SEG,0xe4d5b7,-6.12,.47,0);
+ for(let z=-21;z<22;z+=2){box(g,.48,.55,2,0xb5aa91,-6.12,.12,z);box(g,.62,.13,2,0xe4d5b7,-6.12,.47,z);}
  for(let z=-21;z<22;z+=3.1){
   box(g,.21,.62,.21,0xdcd1b6,-6.09,.80,z);
   box(g,.14,.065,3.1,0xf3e4c5,-6.09,1.10,z+1.55);
@@ -249,43 +287,96 @@ for(let i=0;i<10;i++){
  const land=ell(horizon,-80-i*2,-.8,i*22-90,8+i%3*3,1.8+i%4*.45,12+i%3*4,0x719f9b,10);land.castShadow=false;
 }
 const FPS=60,MAX_FRAME=7200,MAX_TIME=MAX_FRAME/FPS;
-let playing=true,latchTime=0,latchClock=performance.now(),currentTime=0;
-const positiveMod=(n,m)=>((n%m)+m)%m;
+const clamp=(v,min,max)=>Math.min(max,Math.max(min,v)),positiveMod=(n,m)=>((n%m)+m)%m;
+let mode='drive',playing=false,latchTime=0,latchClock=performance.now(),currentTime=0;
+const live={x:laneX,z:0,distance:0,speed:0,heading:0,steering:0,time:0,atEdge:false};
+const resetLive=()=>Object.assign(live,{x:laneX,z:0,distance:0,speed:0,heading:0,steering:0,time:0,atEdge:false});
+const keys=new Set(),pointers=new Map(),aliases={gas:['KeyW','ArrowUp'],brake:['KeyS','ArrowDown','Space'],left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight']};
+function active(action){return aliases[action].some(k=>keys.has(k))||[...pointers.values()].includes(action)}
+function clearInputs(){keys.clear();pointers.clear();for(const b of document.querySelectorAll('[data-drive]'))b.classList.remove('active')}
+function refreshButtons(){for(const b of document.querySelectorAll('[data-drive]'))b.classList.toggle('active',active(b.dataset.drive))}
+function drawState({x,z,distance,speed:velocity,heading=0,steering=0,time}){
+ rickshaw.position.set(x,0,z);rickshaw.rotation.y=heading;
+ for(const w of wheels)w.rotation.x=distance/wheelR;frontPivot.rotation.y=steering;
+ const center=Math.floor(z/WORLD_SEG);for(let i=center-4;i<=center+4;i++)tiles[positiveMod(i,SEGMENTS)].position.z=i*WORLD_SEG;
+ horizon.position.z=z;
+ const sway=mode==='auto'?.45*Math.sin(time*.16):0;
+ camera.position.set(x+(camera.aspect<.85?3.35:5.4)+sway,2.9,z-5.6);
+ camera.lookAt(x+.1,.98,z+(camera.aspect<.85?.5:1.8));
+ visibleSky.position.copy(camera.position);
+ sun.target.position.set(x,0,z);sun.position.copy(sunDirection).multiplyScalar(42).add(sun.target.position);
+ renderer.render(scene,camera);
+ $('#speed').textContent=String(Math.round(velocity*3.6));$('#distance').textContent=(distance/1000).toFixed(3)+' km';
+}
 function renderAtTime(seconds){
  if(!Number.isFinite(seconds)||seconds<0)throw new RangeError('time must be a finite non-negative number');
  const distance=seconds*speed;
- rickshaw.position.set(laneX,0,distance);
- // Radians = path length / radius; no accumulating rotation or frame deltas.
- for(const w of wheels)w.rotation.x=distance/wheelR;
- const center=Math.floor(distance/WORLD_SEG);
- for(let i=center-4;i<=center+4;i++)tiles[positiveMod(i,SEGMENTS)].position.z=i*WORLD_SEG;
- horizon.position.z=distance;
- const sway=.45*Math.sin(seconds*.16);
- camera.position.set(3.6+sway,2.9,distance-5.6);
- camera.lookAt(-1.7,.98,distance+(camera.aspect<.85?.5:1.8));
- sun.position.set(-18,24,distance-12);sun.target.position.set(0,0,distance);
- renderer.render(scene,camera);
- currentTime=seconds;
- $('#distance').textContent=(distance/1000).toFixed(3)+' km';
+ drawState({x:laneX,z:distance,distance,speed,heading:0,steering:0,time:seconds});currentTime=seconds;
  const m=Math.floor(seconds/60),s=(seconds%60).toFixed(3).padStart(6,'0');$('#time').textContent=String(m).padStart(2,'0')+':'+s;
  const f=Math.round(seconds*FPS);$('#timeline').value=Math.min(f,MAX_FRAME);$('#frame').textContent='FRAME '+f+' · 60 FPS';
  return {time:seconds,distanceMetres:distance,wheelAngleRadians:distance/wheelR,speedMetresPerSecond:speed};
 }
-function pause(){playing=false;$('#play').textContent='▶';$('#play').setAttribute('aria-label','Play');$('#status').textContent='PAUSED';$('#statusDot').style.background='#ffce50'}
-function seek(frame){pause();latchTime=Math.max(0,Math.min(MAX_FRAME,frame))/FPS;renderAtTime(latchTime)}
-function toggle(){if(playing){latchTime=currentTime;pause()}else{if(currentTime>=MAX_TIME)latchTime=0;else latchTime=currentTime;latchClock=performance.now();playing=true;$('#play').textContent='Ⅱ';$('#play').setAttribute('aria-label','Pause');$('#status').textContent='PLAYING';$('#statusDot').style.background='#bdf5ac'}}
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<.85?65:53;camera.updateProjectionMatrix();renderAtTime(currentTime)}
-addEventListener('resize',resize);$('#play').addEventListener('click',toggle);$('#reset').addEventListener('click',()=>seek(0));$('#prev').addEventListener('click',()=>seek(Math.round(currentTime*FPS)-1));$('#next').addEventListener('click',()=>seek(Math.round(currentTime*FPS)+1));$('#timeline').addEventListener('input',e=>seek(Number(e.target.value)));
-$('#shot').addEventListener('click',()=>{const a=document.createElement('a');a.download='seafront-frame-'+String(Math.round(currentTime*FPS)).padStart(5,'0')+'.png';a.href=canvas.toDataURL('image/png');a.click()});
-addEventListener('keydown',e=>{if(e.target.matches('button,input'))return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.code==='ArrowLeft'){e.preventDefault();seek(Math.round(currentTime*FPS)-1)}if(e.code==='ArrowRight'){e.preventDefault();seek(Math.round(currentTime*FPS)+1)}if(e.key.toLowerCase()==='r')seek(0)});
-// Deterministic external frame rendering API; pauses interactive playback.
-window.renderAtTime=t=>{pause();latchTime=t;return renderAtTime(t)};
+// Input simulation uses a 120 Hz fixed timestep. Frame rendering stays a pure function of absolute time in Auto mode.
+function stepDrive(dt){
+ const gas=active('gas'),brake=active('brake'),steer=Number(active('left'))-Number(active('right'));
+ const acceleration=brake?-7.0:gas?3.1:-.75;
+ live.speed=clamp(live.speed+acceleration*dt,0,16.67);
+ const steeringGoal=steer*.32;live.steering+=(steeringGoal-live.steering)*Math.min(1,dt*9);
+ // The rickshaw moves in its forward direction; lane boundaries prevent it driving through the seawall.
+ const headingGoal=live.steering*(.72+.28*Math.min(1,live.speed/7));live.heading+=(headingGoal-live.heading)*Math.min(1,dt*5);
+ const step=live.speed*dt,newZ=live.z+Math.cos(live.heading)*step,newX=live.x+Math.sin(live.heading)*step;
+ const roadLimit=2.73;live.atEdge=Math.abs(newX)>roadLimit;
+ live.x=clamp(newX,-roadLimit,roadLimit);live.z=newZ;
+ if(live.atEdge){live.speed=Math.max(0,live.speed-5*dt);live.heading*=.92;}
+ live.distance+=step;live.time+=dt;
+}
+function drawDrive(){drawState(live);$('#roadState').textContent=live.atEdge?'ROAD EDGE':live.speed>.2?'DRIVING':'READY';}
+function pause(){playing=false;$('#play').textContent='▶';$('#play').setAttribute('aria-label','Play');if(mode==='auto'){$('#status').textContent='PAUSED';$('#statusDot').style.background='#ffce50'}}
+function seek(frame){pause();latchTime=clamp(frame,0,MAX_FRAME)/FPS;renderAtTime(latchTime)}
+function toggle(){if(playing){latchTime=currentTime;pause()}else{latchTime=currentTime>=MAX_TIME?0:currentTime;latchClock=performance.now();playing=true;$('#play').textContent='Ⅱ';$('#play').setAttribute('aria-label','Pause');$('#status').textContent='AUTO DRIVE';$('#statusDot').style.background='#bdf5ac'}}
+function selectMode(next,{autoplay=false}={}){
+ mode=next;clearInputs();$('#driveMode').setAttribute('aria-pressed',String(mode==='drive'));$('#autoMode').setAttribute('aria-pressed',String(mode==='auto'));
+ $('#driveControls').hidden=mode!=='drive';$('#cinemaControls').hidden=mode!=='auto';$('#speedLabel').textContent=mode==='drive'?'SPEED':'CRUISING';
+ if(mode==='drive'){pause();$('#status').textContent='LIVE DRIVE';$('#statusDot').style.background='#bdf5ac';drawDrive()}
+ else{pause();latchTime=currentTime;renderAtTime(currentTime);if(autoplay)toggle()}
+}
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<.85?65:53;camera.updateProjectionMatrix();if(mode==='drive')drawDrive();else renderAtTime(currentTime)}
+addEventListener('resize',resize);
+$('#driveMode').addEventListener('click',()=>selectMode('drive'));
+$('#autoMode').addEventListener('click',()=>selectMode('auto',{autoplay:true}));
+$('#driveReset').addEventListener('click',()=>{clearInputs();resetLive();drawDrive()});
+$('#play').addEventListener('click',toggle);$('#reset').addEventListener('click',()=>seek(0));$('#prev').addEventListener('click',()=>seek(Math.round(currentTime*FPS)-1));$('#next').addEventListener('click',()=>seek(Math.round(currentTime*FPS)+1));$('#timeline').addEventListener('input',e=>seek(Number(e.target.value)));
+for(const b of document.querySelectorAll('[data-drive]')){
+ const release=e=>{pointers.delete(e.pointerId);refreshButtons()};
+ b.addEventListener('pointerdown',e=>{if(mode!=='drive')return;e.preventDefault();b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,b.dataset.drive);refreshButtons()});
+ b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release);
+ b.addEventListener('contextmenu',e=>e.preventDefault());
+ // Keyboard activation on a focused control is translated to a hold.
+ b.addEventListener('keydown',e=>{if(e.code==='Enter'){e.preventDefault();pointers.set('keyboard-'+b.id,b.dataset.drive);refreshButtons()}});
+ b.addEventListener('keyup',e=>{if(e.code==='Enter'){pointers.delete('keyboard-'+b.id);refreshButtons()}});
+}
+$('#shot').addEventListener('click',()=>{const a=document.createElement('a');a.download='seafront-frame-'+String(Math.round((mode==='drive'?live.time:currentTime)*FPS)).padStart(5,'0')+'.png';a.href=canvas.toDataURL('image/png');a.click()});
+addEventListener('keydown',e=>{
+ if(mode==='drive'&&Object.values(aliases).flat().includes(e.code)){e.preventDefault();keys.add(e.code);refreshButtons();return}
+ if(e.target.matches('button,input'))return;
+ if(e.key.toLowerCase()==='r'){if(mode==='drive'){clearInputs();resetLive();drawDrive()}else seek(0);return}
+ if(mode==='auto'){if(e.code==='Space'){e.preventDefault();toggle()}if(e.code==='ArrowLeft'){e.preventDefault();seek(Math.round(currentTime*FPS)-1)}if(e.code==='ArrowRight'){e.preventDefault();seek(Math.round(currentTime*FPS)+1)}}
+});
+addEventListener('keyup',e=>{keys.delete(e.code);refreshButtons()});addEventListener('blur',clearInputs);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInputs()});
+// External rendering always switches to deterministic Auto / Frames mode.
+window.renderAtTime=t=>{if(!Number.isFinite(t)||t<0)throw new RangeError('invalid time');if(mode!=='auto')selectMode('auto');pause();latchTime=t;return renderAtTime(t)};
 window.renderFrame=(frame,fps=60)=>{if(!Number.isInteger(frame)||frame<0||!(fps>0))throw new RangeError('invalid frame or FPS');return window.renderAtTime(frame/fps)};
-window.sceneInfo=Object.freeze({wheelRadiusMetres:wheelR,speedMetresPerSecond:speed,vehicleLengthMetres:2.65,vehicleWidthMetres:1.30,vehicleHeightMetres:1.78,roadWidthMetres:roadWidth});
+window.sceneInfo=Object.freeze({wheelRadiusMetres:wheelR,speedMetresPerSecond:speed,vehicleLengthMetres:2.65,vehicleWidthMetres:1.30,vehicleHeightMetres:1.78,roadWidthMetres:roadWidth,skyEnvironmentBaked:!!skyEnvironmentTarget,renderBackend:renderer.isSoftware?'canvas2d':'webgl2'});
 resize();const param=new URLSearchParams(location.search);
-if(param.has('frame'))window.renderFrame(Number(param.get('frame')),Number(param.get('fps')||60));else if(param.has('t'))window.renderAtTime(Number(param.get('t')));
+if(param.has('frame'))window.renderFrame(Number(param.get('frame')),Number(param.get('fps')||60));else if(param.has('t'))window.renderAtTime(Number(param.get('t')));else if(param.get('mode')==='auto')selectMode('auto',{autoplay:true});else selectMode('drive');
 $('#loading').remove();
-let lastDraw=-Infinity;function tick(now){requestAnimationFrame(tick);if(playing&&(!renderer.isSoftware||now-lastDraw>=50)){lastDraw=now;let t=latchTime+(now-latchClock)/1000;if(t>=MAX_TIME){t=MAX_TIME;pause();latchTime=t}renderAtTime(t)}}requestAnimationFrame(tick);
+let lastDraw=-Infinity,prev=performance.now(),acc=0;const DT=1/120;
+function tick(now){
+ requestAnimationFrame(tick);let delta=Math.max(0,Math.min(.10,(now-prev)/1000));prev=now;
+ const draw=now-lastDraw>=(renderer.isSoftware?50:0);
+ if(mode==='drive'){acc+=delta;while(acc>=DT){stepDrive(DT);acc-=DT}if(draw){lastDraw=now;drawDrive()}}
+ else{acc=0;if(playing&&draw){lastDraw=now;let t=latchTime+(now-latchClock)/1000;if(t>=MAX_TIME){t=MAX_TIME;pause();latchTime=t}renderAtTime(t)}}
+}requestAnimationFrame(tick);
 }catch(error){console.error(error);loadMessage.textContent='Unable to initialise the scene. Please reload the page.'}
 </script>
 </body>
