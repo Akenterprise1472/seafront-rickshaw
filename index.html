@@ -25,7 +25,7 @@
 </style>
 </head>
 <body>
-<canvas id="scene" aria-label="Animated three-dimensional rickshaw driving beside the sea"></canvas>
+<canvas id="scene" aria-label="Animated three-dimensional rickshaw driving through the coastal city"></canvas>
 <div class="ui">
   <div class="top"><div class="view-stack"><div class="brand"><div class="mark">R</div><div><strong>Seafront Rickshaw</strong><span>Bombay · 1986</span></div></div>
   <div class="camera-panel" aria-label="360 degree follow camera"><span class="camera-title">CAMERA</span><button id="cameraLeft" aria-label="Orbit camera left" title="Rotate camera left 30°">↶</button><span class="camera-number" id="cameraAngle">45°</span><button id="cameraRight" aria-label="Orbit camera right" title="Rotate camera right 30°">↷</button><button id="cameraOrbit" aria-label="Automatic camera orbit" aria-pressed="false" title="Automatic 360° orbit">360°</button><button id="cameraReset" class="camera-icon" aria-label="Reset camera" title="Reset camera view">⌖</button></div>
@@ -152,7 +152,7 @@ function softwareRenderer(canvas){
      for(let j=0;j<3;j++){const k=verts[j],l=verts[(j+1)%3],z=arr[k+2],zz=arr[l+2],inside=z< -near,next=zz< -near;if(inside)points.push(cx-arr[k]*fx/z,cy+arr[k+1]*fy/z);if(inside!==next){const t=(-near-z)/(zz-z),x=arr[k]+t*(arr[l]-arr[k]),y=arr[k+1]+t*(arr[l+1]-arr[k+1]);points.push(cx+x*fx/near,cy-y*fy/near)}}
     }
     if(points.length<6)continue;let minx=Infinity,maxx=-Infinity,miny=Infinity,maxy=-Infinity;for(let j=0;j<points.length;j+=2){minx=Math.min(minx,points[j]);maxx=Math.max(maxx,points[j]);miny=Math.min(miny,points[j+1]);maxy=Math.max(maxy,points[j+1])}if(maxx<0||minx>W||maxy<0||miny>H)continue;
-    groups[layer].push({p:points,d:depth,style:fillColor(m,shade,depth),alpha:m.transparent?m.opacity:1,wet:m.userData.wet?hex===0x394348?1:2:0});
+    groups[layer].push({p:points,d:depth-(m.userData.facadeDetail?.72:0),style:fillColor(m,shade,depth),alpha:m.transparent?m.opacity:1,wet:m.userData.wet?hex===0x394348?1:2:0});
    }
   });
   const horizonDir=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);horizonDir.y=0;horizonDir.normalize().transformDirection(view);const horizonY=Math.max(H*.1,Math.min(H*.8,cy+horizonDir.y*fy/horizonDir.z));
@@ -493,9 +493,20 @@ const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32
 function cityBatch(g,x,z){
  batchTile(g);g.position.set(x,0,z);scene.add(g);cityGroups.push({g,x,z});return g;
 }
+const font3x5={
+ A:['010','101','111','101','101'],B:['110','101','110','101','110'],C:['011','100','100','100','011'],D:['110','101','101','101','110'],E:['111','100','110','100','111'],F:['111','100','110','100','100'],G:['011','100','101','101','011'],H:['101','101','111','101','101'],I:['111','010','010','010','111'],J:['001','001','001','101','010'],K:['101','101','110','101','101'],L:['100','100','100','100','111'],M:['101','111','111','101','101'],N:['101','111','111','111','101'],O:['010','101','101','101','010'],P:['110','101','110','100','100'],Q:['010','101','101','111','011'],R:['110','101','110','101','101'],S:['011','100','010','001','110'],T:['111','010','010','010','010'],U:['101','101','101','101','111'],V:['101','101','101','101','010'],W:['101','101','111','111','101'],X:['101','101','010','101','101'],Y:['101','101','010','010','010'],Z:['111','001','010','100','111']
+};
+function signGeometry(text,width){
+ const data=[],step=Math.min(.044,width/(text.length*4+1)),left=-text.length*4*step/2;
+ for(let i=0;i<text.length;i++){const ch=font3x5[text[i]];if(!ch)continue;
+  for(let row=0;row<5;row++)for(let col=0;col<3;col++)if(ch[row][col]==='1'){const x=left+(i*4+col)*step,y=(2-row)*step,a=x+step*.83,b=y+step*.83;data.push(x,y,0,a,y,0,a,b,0,x,y,0,a,b,0,x,b,0)}
+ }
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(data,3));geo.computeVertexNormals();return geo
+}
 function facade(g,x,z,w,d,h,col,rng,kind){
  const base=.16,cream=0xd6bd98,dark=0x5c5955,glassCol=0x536a70,trim=kind===1?0xa77759:cream;
- box(g,w,h,d,col,x,base+h/2,z);box(g,w+.24,.19,d+.24,trim,x,base+h+.04,z);
+ shape(g,new THREE.BoxGeometry(w,h,d,Math.ceil(w/2.2),Math.ceil(h/1.6),Math.ceil(d/2.2)),col,x,base+h/2,z);
+ box(g,w+.24,.19,d+.24,trim,x,base+h+.04,z);
  const floors=Math.max(2,Math.floor(h/2.85));
  // Street-facing facades on all four sides: shuttered businesses, balconies, cornices and sash windows.
  for(const axis of [0,1])for(const side of [-1,1]){
@@ -507,6 +518,7 @@ function facade(g,x,z,w,d,h,col,rng,kind){
    // Thin architectural details are flat planes rather than 12-triangle cubes.
    const plane=shape(g,new THREE.PlaneGeometry(wide,tall),c,axis===0?a+side*thick/2:b,y,axis===0?b:a+side*thick/2,false);
    plane.rotation.y=axis===0?side*Math.PI/2:side===1?0:Math.PI;
+   if(renderer.isSoftware)plane.material.userData.facadeDetail=true;
    return plane;
   }
   for(let k=0;k<n;k++){
@@ -514,7 +526,10 @@ function facade(g,x,z,w,d,h,col,rng,kind){
    frontBox(t,1.23,spacing*.76,2.1,.07,shutter);
    frontBox(t,2.48,spacing*.83,.37,.12,[0x963e33,0x2d6b5e,0x285a70,0xc99644][Math.floor(rng()*4)]);
    // Hand-painted lettering is suggested by small cream strokes, not modern backlit signage.
-   for(let j=0;j<3;j++)frontBox(t+(j-1)*spacing*.14,2.48,spacing*.08,.095,.14,cream);
+   if(k===Math.floor(n/2)){
+    const word=['IRANI CAFE','TEA HOUSE','TAILOR','PROVISIONS'][(kind+axis+(side>0?1:0))%4],a=center+side*(depth/2+.144),b=along-length/2+t;
+    const sign=shape(g,signGeometry(word,spacing*.72),0xf1e2bf,axis===0?a:b,2.46,axis===0?b:a,false);sign.rotation.y=axis===0?side*Math.PI/2:side===1?0:Math.PI;if(renderer.isSoftware)sign.material.userData.facadeDetail=true;
+   }else for(let j=0;j<3;j++)frontBox(t+(j-1)*spacing*.14,2.48,spacing*.08,.095,.14,cream);
    if((k+kind)%3===0){frontBox(t,2.66,spacing*.94,.15,.75,kind===1?0x9b4033:0xbcb17b,.11);frontBox(t,2.50,spacing*.94,.18,.07,kind===1?cream:0x825746,.81)}
    for(let f=1;f<floors;f++){
     const y=.16+f*h/floors+.9;
@@ -594,7 +609,7 @@ for(let center=cityMinZ+20;center<cityMaxZ+20;center+=40){
  box(g,2.65,.18,40,0xcdbfa6,-4.925,.04,0,false);
  box(g,.48,.57,40,0xb5aa91,-6.42,.13,0);box(g,.64,.14,40,0xe4d5b7,-6.42,.48,0);
  for(let z=-19;z<20;z+=3.4){box(g,.22,.61,.22,0xdcd1b6,-6.42,.81,z);box(g,.13,.07,3.4,0xf3e4c5,-6.42,1.10,z+1.7);box(g,.065,.065,3.4,0x8eaaa4,-6.42,.80,z+1.7)}
- box(g,145,.10,40,0x4aa6b7,-79.2,-.29,0,false);
+ shape(g,new THREE.BoxGeometry(145,.10,40,16,1,6),0x4aa6b7,-79.2,-.29,0,false);
  for(let i=0;i<25;i++)box(g,.10+rng()*.17,.006,1+rng()*4,i%3?0x65b5c1:0x9dd4d8,-7.8-rng()*48,-.234,-19+rng()*38,false);
  for(let z=-16;z<20;z+=12){palm(g,-4.85,z,.75+rng()*.19,Math.round(center*8+z+500));lampPost(g,-5.2,z+4)}
  cityBatch(g,0,center);
@@ -745,7 +760,7 @@ function stepDrive(dt){
  const acceleration=brake?-7.0:gas?3.1:(live.speed>0?-.75:live.speed<0?.75:0);
  live.speed=clamp(live.speed+acceleration*dt,-3.2,16.67);
  if(!gas&&!brake&&Math.abs(live.speed)<.012)live.speed=0;
- const steeringGoal=steer*.53;live.steering+=(steeringGoal-live.steering)*Math.min(1,dt*10);
+ const steeringGoal=steer*.53/(1+Math.abs(live.speed)*.055);live.steering+=(steeringGoal-live.steering)*Math.min(1,dt*10);
  // Bicycle model: accumulated heading allows 90° turns, U-turns and free exploration.
  const heading=live.heading+live.speed/1.74*Math.tan(live.steering)*dt;
  const step=live.speed*dt,newZ=live.z+Math.cos(heading)*step,newX=live.x+Math.sin(heading)*step;
@@ -827,7 +842,7 @@ window.cameraView=()=>({preset:cameraRig.preset,lookYaw:deg(cameraRig.lookYaw),l
 window.cityInfo=()=>({roads:roads.map(r=>({...r})),routeLength:cityRoute.length,routeAt,vehicleFits,position:{x:live.x,z:live.z,heading:live.heading,speed:live.speed}});
 window.sceneInfo=Object.freeze({wheelRadiusMetres:wheelR,speedMetresPerSecond:speed,vehicleLengthMetres:2.65,vehicleWidthMetres:1.30,vehicleHeightMetres:1.78,roadWidthMetres:roadWidth,skyEnvironmentBaked:!!skyEnvironmentTarget,sunDiameterDegrees:SUN_DIAMETER_DEG,shadowSamples:SUN_SAMPLES,citySizeMetres:[cityMaxX-cityMinX,cityMaxZ-cityMinZ],cityBlocks:(xs.length-1)*(zs.length-1),routeLengthMetres:cityRoute.length,roadFresnelF0:.02,puddles:puddlePolys.length,paintMaterial:'MeshPhysicalMaterial',paintRoughnessRange:[.2,.7],paintClearcoat:1,cameraPresets:Object.keys(presets),renderBackend:renderer.isSoftware?'canvas2d':'webgl2'});
 const param=new URLSearchParams(location.search);
-const queryView={preset:param.get('view')||'orbit'};for(const k of ['angle','elevation','distance','lookYaw','lookPitch','fov'])if(param.has(k)&&Number.isFinite(Number(param.get(k))))queryView[k]=Number(param.get(k));
+const queryView={preset:param.get('view')||'chase'};for(const k of ['angle','elevation','distance','lookYaw','lookPitch','fov'])if(param.has(k)&&Number.isFinite(Number(param.get(k))))queryView[k]=Number(param.get(k));
 if(param.has('orbit'))queryView.orbit=param.get('orbit')==='1';applyViewOptions(queryView);resize();
 if(param.has('frame'))window.renderFrame(Number(param.get('frame')),Number(param.get('fps')||60));else if(param.has('t'))window.renderAtTime(Number(param.get('t')));else if(param.get('mode')==='auto')selectMode('auto',{autoplay:true});else selectMode('drive');
 $('#loading').remove();
