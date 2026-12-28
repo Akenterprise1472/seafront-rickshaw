@@ -1,34 +1,33 @@
-# Seafront Rickshaw
+# Seafront Rickshaw — Bombay 1986
 
-Original Three.js coastal-driving game, stage 4.
+Original low-poly Three.js coastal driving game. Stage 5 is a fictional, Mumbai-inspired 1980s neighbourhood, not a geographic recreation.
 
-## Driving
-- **Drive:** W/Up accelerates, S/Down or Space brakes, A/Left and D/Right steer. Hold the on-screen buttons on mobile. Reset with R or the reset button. Live physics uses a fixed 120 Hz timestep.
-- **Auto / Frames:** time-only cinematic animation, 36 km/h constant speed. Play/pause, scrub, step frame, reset, and PNG export.
+## Explore the city
+- 161.6 × 238 m playable street network: six longitudinal streets, seven cross streets, 30 city blocks, including 4.8 m narrow gallis.
+- Old apartment and shop facades, balconies, shutters, rooftop tanks, period-style parked saloon taxis, a red double-decker bus, street carts, palms, lamps and a waterfront promenade.
+- Live minimap displays the connected streets and vehicle heading.
+- W/Up accelerates, S/Down or Space brakes; holding brake at rest reverses. A/Left and D/Right steer continuously with a bicycle-model heading. Hold on-screen buttons on mobile. Curb and parked-vehicle collision prevents driving through buildings. R resets.
+- Auto / Frames follows an 816 m closed, rounded route at 36 km/h. It includes turns through the bazaar and gallis. Frame stepping, seeking and PNG export remain available. The route clearance was sampled every 0.25 m.
+
+## Wet road
+- A reflected camera renders the actual scene to an offscreen texture. An oblique near clip plane excludes geometry below the road, and the road is hidden during the mirror pass.
+- Road Fresnel is Schlick: F = 0.02 + 0.98(1 − cos θ)^5, where θ is measured from the road normal. Thus normal-incidence reflectance is 2%, approaching 100% at grazing angles.
+- 171 seeded irregular puddles use sharp reflected samples; wet asphalt uses a nine-tap blur. Physical base materials remain lit by the sky; the mirror pass supplies wet-road specular reflection rather than doubling the environment specular.
+- Canvas2D fallback projects actual reflected mesh triangles, blurs asphalt, leaves puddles sharp, and applies a row-wise Fresnel approximation. It is not full per-pixel PBR and may have sorting artifacts. WebGL reflection shader is statically checked but not runtime validated in the available browser.
 
 ## Eight vehicle-follow cameras
-- Select Orbit, Rear chase, Driver (first person), Passenger seat, Front follow, Side profile, Overhead or Bumper. V cycles the views.
-- Drag/swipe to orbit or look around inside the cabin, vertical drag adjusts elevation, scroll/pinch zooms. The driver camera shows the dashboard, speedometer and steering controls.
-- Camera arrow buttons rotate 30° at a time. The **360°** toggle automatically revolves around the rickshaw at 18°/second while it follows the vehicle. The crosshair resets the view.
-- Angle zero is the rear chase view; 180° is the front. The camera tracks position and heading, not a stationary world point.
+Choose 360° orbit, rear chase, driver (first person), passenger, front, side, overhead, bumper. V cycles the views. Drag/swipe or look around; scroll/pinch zooms. The 360° toggle follows and revolves at 18° per second. The cockpit shows a dashboard, speedometer and handlebars.
 
-## Lighting
-- The same procedural sky shader is visible and baked via `PMREMGenerator.fromScene` into `scene.environment` in WebGL2. Sunlight color matches its halo.
-- The 1.5° angular-diameter sun uses a 0.75° half-angle. GPU directional contact-hardening shadows use a blocker-distance estimate and a deterministic average of 36 equal-area solar disc visibility taps per rendered frame (PCSS approximation).
-- Vehicle-local procedural sky occlusion attenuates indirect diffuse and specular light under the chassis, wheel contact points, and sheltered cabin.
-- Canvas2D fallback uses 36 projected proxy-silhouette samples averaged into a soft ground shadow, plus layered contact shadows. It does not perform PMREM or full GPU shadow mapping.
+## Lighting and paint
+The same procedural sky is visible and PMREM-baked into scene.environment in WebGL2. Sunlight chromaticity matches the solar halo. A 1.5° solar disc uses 36 deterministic soft-shadow visibility taps and procedural sky occlusion. Canvas2D has 36 projected proxy silhouette taps and contact shadows.
+Vehicle green/yellow paint uses MeshPhysicalMaterial, 0.2–0.7 procedural roughness, clearcoat 1.0 and clearcoat roughness 0.065–0.32. The fallback approximates paint using flat face shading.
 
-## Physical paint
-- All opaque primitive materials use MeshPhysicalMaterial. Green/yellow bodywork has clearcoat 1.0, base roughness 0.2–0.7 and deterministic vehicle-local procedural dust, flecks and scratches. Clearcoat roughness varies from 0.065 to 0.32 with wear. The Canvas2D fallback approximates the finish with face shading and visible scuffs rather than full physically based reflections.
-
-## Frame rendering
-In browser JavaScript:
+## Deterministic rendering
 ```js
-window.renderAtTime(5.25, {angle: 180, elevation: 22, distance: 8, orbit: false});
-window.renderFrame(120, 60, {angle: 45, elevation: 19, orbit: true});
-window.renderFrame(120, 60, {preset: "driver", lookYaw: 10, lookPitch: -5});
+window.renderFrame(120, 60, {preset: "driver", lookYaw: 10});
+window.renderAtTime(18, {preset: "chase"});
+window.renderAtTime(25, {preset: "orbit", angle: 45, orbit: true});
 ```
-URL: `?frame=120&fps=60&angle=180&elevation=22&distance=8` or `?t=5&orbit=1`, or `?frame=120&view=driver`.
-With a fixed camera configuration, viewport and renderer, Auto mode is independent of playback history. Live Drive mode depends on player input.
-
-Metres are the scene length unit. Rickshaw approx. 2.65 × 1.30 × 1.78 m; wheel radius 0.235 m; road width 7.2 m. Three.js r170 is locally vendored with the MIT license. No runtime third-party requests.
+URL: `?frame=120&view=driver` or `?t=18&view=chase`.
+With fixed camera settings, viewport and renderer, Auto mode is independent of playback history. Drive depends on player inputs. Wheel radius 0.235 m; exact wheel angle follows travel distance.
+Three.js r170 is vendored under MIT. No runtime third-party requests.
