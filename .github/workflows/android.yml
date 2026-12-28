@@ -28,8 +28,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v1.4 >/dev/null 2>&1; then
-            gh release upload v1.4 Indian-Rickshaw-v1.4.apk --clobber
+          APK=$(find . -maxdepth 1 -name 'Indian-Rickshaw-v*.apk' -print -quit)
+          test -n "$APK"
+          TAG=$(basename "$APK" .apk | sed 's/Indian-Rickshaw-//')
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release already exists. Keep existing artifact and signing identity."
           else
-            gh release create v1.4 Indian-Rickshaw-v1.4.apk --title "Indian Rickshaw 1.4" --notes "Offline Android beta with a collapsible ride HUD. Debug-signed; export your save before installing differently signed future builds."
+            gh release create "$TAG" "$APK" --title "Indian Rickshaw ${TAG#v}" --notes "Indian street, vehicle and pedestrian graphics upgrade. Offline Android beta; debug-signed. Export your profile before replacing a differently signed APK."
           fi
