@@ -49,3 +49,15 @@ await window.renderAtTime(25, {preset: "orbit", angle: 45, orbit: true, cinemati
 URL: `?frame=120&view=driver` (56 samples) or `?t=18&view=chase` (preview). Add `quality=preview` to a frame URL for a single-sample preview, or `quality=cinematic` to a time URL. `window.cinemaInfo()` reports integration metadata.
 With fixed camera settings, viewport and renderer, Auto mode is independent of playback history. Drive depends on player inputs. Wheel radius 0.235 m; exact wheel angle follows travel distance.
 Three.js r170 is vendored under MIT. No runtime third-party requests.
+
+
+## Major upgrade: Indian Rickshaw Simulator
+
+- Free Roam career mode: passenger hails, pickup (stop within 5.5 m), accept/reject, animated boarding/exiting, navigation, destination drop-off (stop within 6 m), fares, tips, XP, ratings and daily bonus. The first pickup is on the seafront near spawn. Five destination types: station, hospital, school, market and airport stand.
+- Economy: local device save, fuel use, repairs at marked stations, paint, rack, Classic and Touring Deluxe unlocks. Sound is opt-in; engine/horn use Web Audio and Hindi dialogue uses the device's speech voices with subtitle fallback. Press H to honk; E to accept/drop off. Use Garage when stopped. Fuel/repair cycles through navigation targets.
+- 87 city pedestrians plus the active passenger, 24 traffic vehicles with signal-aware braking, safe-position passing checks and crossing avoidance. Semi-physical bicycle steering, friction, mass, suspension and collision condition damage. All city dimensions are virtual metres, not a recreation of the actual city.
+- Procedural PBR material maps, variable facades and signage, street vendors, poles and wires, visible signals, landmark signs, lights, cached PMREM environments for four selectable times of day and a dynamic clock. Compatibility Canvas rendering is a simplified visual fallback; texture maps, actual local lights and PBR are available in WebGL.
+- Low / Medium / High / Ultra control resolution, shadow map and draw distance. Static geometry batches, per-actor distance LOD, frustum culling and pooled local lights. No remote texture or model downloads. Full cinematic 56-sample rendering remains available in Auto / Frames; the career state does not alter the deterministic timeline.
+
+This is an original browser-scale simulator, not an AAA-grade full-scale Mumbai recreation. The traffic and physical models are approximations, and speech availability depends on device/browser.
+
