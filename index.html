@@ -342,7 +342,7 @@ for(const s of [-1,1]){
 box(body,.43,.14,.04,0xfce39b,0,.56,-1.21);
 for(let i=0;i<4;i++)box(body,.045,.015,.047,black,-.105+i*.07,.56,-1.217);
 // A simple driver silhouette, built entirely from primitive forms.
-ell(body,0,1.11,.32,.19,.29,.15,0x536782);
+const driverTorso=ell(body,0,1.11,.32,.19,.29,.15,0x536782);
 const driverHead=ell(body,0,1.42,.34,.105,.13,.105,0xb77e53),driverHair=ell(body,0,1.49,.34,.108,.06,.106,0x343333);
 for(const s of [-1,1])rod(body,[s*.15,1.15,.36],[s*.19,.97,.65],.048,0xb77e53);
 // Cockpit controls and dashboard. Speedometer needle follows actual speed, including Auto mode.
@@ -351,7 +351,7 @@ const handle=new THREE.Group();handle.position.set(0,.98,.66);body.add(handle);
 rod(handle,[-.22,0,0],[.22,0,0],.022,black);
 for(const side of [-1,1])rod(handle,[side*.15,0,0],[side*.25,0,0],.033,0x161d1d);
 rod(body,[0,.57,.78],[0,.97,.66],.034,frameCol);
-const gauge=new THREE.Group();gauge.position.set(0,.933,.76);gauge.rotation.x=Math.PI*.24;body.add(gauge);
+const gauge=new THREE.Group();gauge.position.set(0,.933,.76);gauge.rotation.x=-Math.PI*.24;body.add(gauge);
 cyl(gauge,.073,.073,.026,black,0,0,0,32);cyl(gauge,.060,.060,.004,0xe1dfcb,0,.015,0,32,false);
 for(let i=0;i<9;i++){const a=-Math.PI*.75+i*Math.PI*1.5/8;const mark=box(gauge,.003,.001,.010,0x41484a,Math.sin(a)*.048,.018,Math.cos(a)*.048,false);mark.rotation.y=a}
 const speedNeedle=new THREE.Group();speedNeedle.position.y=.021;gauge.add(speedNeedle);box(speedNeedle,.004,.004,.052,0xbb422e,0,0,.023,false);
@@ -453,7 +453,7 @@ const rad=THREE.MathUtils.degToRad,deg=THREE.MathUtils.radToDeg,ORBIT_RATE=rad(1
 const presets={
  orbit:{yaw:45,pitch:19,radius:7.7},
  chase:{yaw:0,pitch:16,radius:6.4},
- driver:{eye:[.085,1.385,.47],fov:72},
+ driver:{eye:[.085,1.36,.24],fov:78,lookPitch:-14},
  passenger:{eye:[.32,1.36,-.48],fov:76},
  front:{yaw:180,pitch:17,radius:6.2},
  side:{yaw:-90,pitch:11,radius:6.4},
@@ -467,13 +467,14 @@ function syncCameraUI(){
  $('#cameraOrbit').disabled=inside;$('#cameraOrbit').setAttribute('aria-pressed',String(cameraRig.auto));
  $('#cameraLeft').setAttribute('aria-label',inside?'Look left':'Orbit camera left');
  $('#cameraRight').setAttribute('aria-label',inside?'Look right':'Orbit camera right');
+ $('#cameraLeft').title=inside?'Look left 15°':'Rotate camera left 30°';$('#cameraRight').title=inside?'Look right 15°':'Rotate camera right 30°';
  $('.camera-title').textContent=inside?'LOOK':'CAMERA';
  $('.camera-hint b').textContent=inside?'Drag to look · Scroll to zoom':'Drag to orbit · Scroll to zoom';
  $('.camera-hint span').textContent=inside?'Swipe to look · Pinch to zoom':'Swipe to orbit · Pinch to zoom';
 }
 function choosePreset(name){
  if(!Object.hasOwn(presets,name))return;
- const p=presets[name];Object.assign(cameraRig,{preset:name,yaw:rad(p.yaw??0),pitch:rad(p.pitch??19),radius:p.radius??7.7,auto:false,lookYaw:0,lookPitch:0,interiorFov:p.fov??72});syncCameraUI();cameraDirty=true;
+ const p=presets[name];Object.assign(cameraRig,{preset:name,yaw:rad(p.yaw??0),pitch:rad(p.pitch??19),radius:p.radius??7.7,auto:false,lookYaw:0,lookPitch:rad(p.lookPitch??0),interiorFov:p.fov??72});syncCameraUI();cameraDirty=true;
 }
 function freeOrbit(){if(!insideView()&&cameraRig.preset!=='orbit'){cameraRig.preset='orbit';syncCameraUI()}}
 const effectiveYaw=time=>cameraRig.yaw+(cameraRig.auto?ORBIT_RATE*time:0);
@@ -488,7 +489,7 @@ function refreshButtons(){for(const b of document.querySelectorAll('[data-drive]
 function drawState({x,z,distance,speed:velocity,heading=0,steering=0,time}){
  rickshaw.position.set(x,0,z);rickshaw.rotation.y=heading;
  for(const w of wheels)w.rotation.x=distance/wheelR;frontPivot.rotation.y=steering;handle.rotation.y=steering;speedNeedle.rotation.y=-Math.PI*.75+clamp(velocity*3.6/60,0,1)*Math.PI*1.5;
- driverHead.visible=driverHair.visible=cameraRig.preset!=='driver';glass.opacity=insideView()?.16:.28;
+ driverTorso.visible=driverHead.visible=driverHair.visible=cameraRig.preset!=='driver';glass.opacity=insideView()?.16:.28;
  const center=Math.floor(z/WORLD_SEG);for(let i=center-4;i<=center+4;i++)tiles[positiveMod(i,SEGMENTS)].position.z=i*WORLD_SEG;
  horizon.position.z=z;
  const angle=effectiveYaw(time),theta=angle-heading,inside=insideView();
