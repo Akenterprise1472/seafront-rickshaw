@@ -23,6 +23,8 @@ jobs:
       - name: Install Android build tools
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - name: Build and sign APK
+        env:
+          RICKSHAW_RELEASE_SIGNING: ${{ secrets.RICKSHAW_RELEASE_SIGNING }}
         run: bash build-android.sh
       - name: Publish downloadable APK
         env:
@@ -34,5 +36,5 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release already exists. Keep existing artifact and signing identity."
           else
-            gh release create "$TAG" "$APK" --title "Indian Rickshaw ${TAG#v}" --notes "Indian street, vehicle and pedestrian graphics upgrade. Offline Android beta; debug-signed. Export your profile before replacing a differently signed APK."
+            gh release create "$TAG" "$APK" "$APK.sha256" "$APK.cert.txt" --title "Indian Rickshaw ${TAG#v}" --notes "Release-signed Android APK: persistent signing identity verified with apksigner. Includes checksum and certificate report. For the one-time migration from debug-signed versions, export your local save before reinstalling, then import it. This is a GitHub-distributed app, not Google Play-certified."
           fi
