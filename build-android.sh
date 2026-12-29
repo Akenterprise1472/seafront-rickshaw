@@ -14,9 +14,24 @@ javac -source 8 -target 8 -classpath "$JAR" -d "$D/classes" MainActivity.java $(
 "$BT/d8" --lib "$JAR" --min-api 23 --output "$D/dex" $(find "$D/classes" -name '*.class')
 (cd "$D/dex" && zip -q ../unsigned.apk classes.dex)
 "$BT/zipalign" -p -f 4 "$D/unsigned.apk" "$D/aligned.apk"
-KEYSTORE="${RICKSHAW_KEYSTORE:-$D/debug.keystore}"
-if [ ! -f "$KEYSTORE" ]; then keytool -genkeypair -keystore "$KEYSTORE" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Indian Rickshaw Debug,O=AK Enterprise,C=IN" -noprompt; fi
-"$BT/apksigner" sign --ks "$KEYSTORE" --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out Indian-Rickshaw-v2.3.apk "$D/aligned.apk"
-"$BT/apksigner" verify --verbose --print-certs Indian-Rickshaw-v2.3.apk
-
-sha256sum Indian-Rickshaw-v2.3.apk > Indian-Rickshaw-v2.3.apk.sha256
+# Release signing is intentionally fail-closed. GitHub supplies an encrypted Actions secret.
+APK=Indian-Rickshaw-v2.3.1.apk
+export APK
+export BT
+python3 - <<'SIGN'
+import os, json, base64, subprocess, tempfile
+from pathlib import Path
+secret = os.environ.pop("RICKSHAW_RELEASE_SIGNING", "")
+if not secret:
+    raise SystemExit("Missing RICKSHAW_RELEASE_SIGNING secret; refusing to publish an unstable signature.")
+bundle = json.loads(secret)
+with tempfile.TemporaryDirectory(prefix="rickshaw-sign-") as directory:
+    path = Path(directory) / "release.p12"
+    path.write_bytes(base64.b64decode(bundle["keystore"], validate=True))
+    path.chmod(0o600)
+    env = dict(os.environ, RICKSHAW_KEY_PASS=bundle["password"])
+    subprocess.run([os.environ["BT"]+"/apksigner", "sign", "--ks", str(path), "--ks-key-alias", "rickshawrelease", "--ks-pass", "env:RICKSHAW_KEY_PASS", "--key-pass", "env:RICKSHAW_KEY_PASS", "--out", os.environ["APK"], "build/android/aligned.apk"], env=env, check=True)
+SIGN
+"$BT/apksigner" verify --verbose --print-certs "$APK" | tee "${APK}.cert.txt"
+grep -qi 'a24d0769e965a6785fe183d1f18b7f729f18921696072530363b0b0a92b400bf' "${APK}.cert.txt" || { echo 'Unexpected release signing identity'; exit 1; }
+sha256sum "$APK" > "${APK}.sha256"
