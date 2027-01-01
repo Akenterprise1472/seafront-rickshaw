@@ -15,7 +15,7 @@ javac -source 8 -target 8 -classpath "$JAR" -d "$D/classes" MainActivity.java $(
 (cd "$D/dex" && zip -q ../unsigned.apk classes.dex)
 "$BT/zipalign" -p -f 4 "$D/unsigned.apk" "$D/aligned.apk"
 # Release signing is intentionally fail-closed. GitHub supplies an encrypted Actions secret.
-APK=Indian-Rickshaw-v2.3.1.apk
+APK=Indian-Rickshaw-v2.4.0.apk
 export APK
 export BT
 python3 - <<'SIGN'
